@@ -27,6 +27,7 @@
 - **单 EXE 任意目录模式**：只需把 `DSH Launcher.exe` 放进一个空文件夹双击运行，启动器以 **EXE 所在目录**为根目录并自动初始化 `home / workspace / versions / app / launcher`；首次运行若缺少 dsh，会自动通过 npm 安装 `@deepseek-ai/dsh@latest` 到 `app\`。
 - **目录安全检查**：若目录非空，会先询问「保留现有文件并继续初始化 / 删除现有文件后初始化（需二次确认）/ 不使用此目录（打开文件夹后退出）」；驱动器根目录（如 `C:\`）、Windows / Program Files / 用户主目录 / 桌面 / 文档 / 下载等受保护目录会被直接拒绝，避免误删或污染系统。
 - **多实例管理**：每个实例拥有独立的 `home`（`DSH_HOME`）、`workspace`、profile、端口、额外参数与绑定版本，互不干扰。
+- **启动模式（仅 web）**：启动器只提供 `web` 模式；当前 `@deepseek-ai/dsh@0.4.x` 不再自带 `tui` profile，`headless` 是一次性命令行任务模式（无网页界面，已从启动器选项移除；需要时在「终端」页执行 `dsh --profile headless "<任务>"`）。旧配置/旧实例残留的 tui/headless 会自动归一化为 web，避免启动报错。
 - **PCL 式下载页新建实例**：从 npm registry 获取 `@deepseek-ai/dsh` 全部版本（最新版本 / 正式版 / 预览版 / 已安装），点击任意版本即安装（如需要）并创建绑定该版本的新实例。
 - **版本隔离**：实例可绑定内置 `app\` 目录或 `versions\<版本>\` 下任意已安装版本；也支持在实例页输入版本号通过 npm 安装指定版本（如 `0.4.0-rc.2`、`latest`）。
 - **PCL2 风格界面与动效**：蓝底圆角窗口、左侧实例栏、主色描边按钮、胶囊导航、页面卡片错峰淡入、按钮悬停渐变与按下回弹等（详见下方“界面与致谢”）。
@@ -147,7 +148,7 @@ npm install --prefix ".\app" "@deepseek-ai/dsh@0.4.0-rc.2" --prefer-online --no-
 }
 ```
 
-- `Profile` / `Port` / `ExtraArgs` / `AutoOpen` 属于当前实例（保存在 `launcher\instances.json`）。
+- `Port` / `ExtraArgs` / `AutoOpen` 属于当前实例（保存在 `launcher\instances.json`）；`Profile` 字段保留兼容但固定为 `web`（旧值 `tui`/`headless` 会被自动归一化为 `web`）。
 - `Proxy`（可选下载代理，如 `http://127.0.0.1:7897`）与 `StopOnClose` 为全局设置；`ShortcutPromptShown` 记录首次桌面快捷方式询问是否已经弹过。
 - `Port=0` 表示由系统自动分配空闲端口；修改后重启 dsh 生效。
 
@@ -197,7 +198,7 @@ py -3.12 .\launcher\tools\make_icon.py
 
 ## 版本历史
 
-各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.1.0**。
+各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.2.0**。
 
 ## 许可证
 

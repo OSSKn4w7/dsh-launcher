@@ -2,6 +2,18 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.2.0 — 2027-01-01
+
+[Release v2.2.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.2.0)
+
+- 修复选择 `tui` 无法启动：当前 `@deepseek-ai/dsh@0.4.0-rc.2` 已无 `tui` profile 模板，启动器原先的 `tui`/`headless` 选项属于旧版遗留。
+- 启动器只保留 **web** 启动模式：移除左侧栏 tui/headless 胶囊；设置页启动模式下拉仅保留禁用的 `web` 项并显示说明。
+- `headless` 是一次性命令行任务模式（`dsh --profile headless "<任务>"`，无网页/无端口/执行后退出），说明改为提示在「终端」页手动执行。
+- 旧 `config.json` / `instances.json` 中残留的 `tui`/`headless` 在加载、保存时一律归一化为 `web`，避免启动报错。
+- 版本号 2.2.0。
+
+**附件**：`DSH-Launcher.exe` — 71,853,683 字节，SHA-256 `DC68A74678A11B69C4CAEFAC22A845AAE0D43E35454B917EE6E869715E5BAF10`
+
 ## v2.1.0 — 2027-01-01
 
 [Release v2.1.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.1.0)

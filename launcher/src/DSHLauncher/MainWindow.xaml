@@ -80,11 +80,9 @@
                             <RowDefinition Height="20"/>
                         </Grid.RowDefinitions>
 
-                        <!-- 顶部：profile 胶囊切换（对应 PCL 正版 / 离线 胶囊） -->
+                        <!-- 顶部：仅支持 web 启动模式（当前 dsh 版本无 tui profile；headless 请在终端中直接执行） -->
                         <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Margin="20,22,20,0">
-                            <RadioButton x:Name="ProfileWebRadio" Content="web" Style="{StaticResource PillRadio}" GroupName="ProfilePills" Tag="web" IsChecked="True" Checked="ProfilePill_Checked"/>
-                            <RadioButton x:Name="ProfileTuiRadio" Content="tui" Style="{StaticResource PillRadio}" GroupName="ProfilePills" Tag="tui" Margin="6,0,0,0" Checked="ProfilePill_Checked"/>
-                            <RadioButton x:Name="ProfileHeadlessRadio" Content="headless" Style="{StaticResource PillRadio}" GroupName="ProfilePills" Tag="headless" Margin="6,0,0,0" Checked="ProfilePill_Checked"/>
+                            <RadioButton x:Name="ProfileWebRadio" Content="web" Style="{StaticResource PillRadio}" GroupName="ProfilePills" Tag="web" IsChecked="True" Checked="ProfilePill_Checked" ToolTip="启动本地 Web 界面（唯一受支持的启动模式）"/>
                         </StackPanel>
 
                         <!-- 中间：头像 / 实例名 / 版本 / 状态 -->
@@ -836,13 +834,11 @@
                                                 <RowDefinition Height="Auto"/>
                                             </Grid.RowDefinitions>
                                             <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
-                                                <TextBlock Text="Profile" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="要启动的 dsh profile 名称" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0"/>
+                                                <TextBlock Text="启动模式（Profile）" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="仅支持 web：当前 dsh 无 tui profile；headless 为一次性命令行任务模式，请到「终端」页执行" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" MaxWidth="260"/>
                                             </StackPanel>
-                                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Margin="0,0,0,12" Height="32" FontSize="13">
-                                                <ComboBoxItem Content="web"/>
-                                                <ComboBoxItem Content="tui"/>
-                                                <ComboBoxItem Content="headless"/>
+                                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Margin="0,0,0,12" Height="32" FontSize="13" IsEnabled="False">
+                                                <ComboBoxItem Content="web" IsSelected="True"/>
                                             </ComboBox>
                                             <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
                                                 <TextBlock Text="监听端口" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
@@ -868,7 +864,7 @@
                                             <TextBlock x:Name="SettingsHintText" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12" Foreground="{StaticResource Success}"/>
                                         </StackPanel>
                                         <TextBlock Margin="0,12,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="Profile / 端口 / 额外参数 / 自动打开 属于当前选中的实例，保存在 launcher\instances.json；代理与关闭行为为全局设置，保存在 launcher\config.json。修改 Profile 或端口后需要重启 DSH 才会生效。"/>
+                                                   Text="端口 / 额外参数 / 自动打开 属于当前选中的实例，保存在 launcher\instances.json；代理与关闭行为为全局设置，保存在 launcher\config.json。修改端口或额外参数后需要重启 DSH 才会生效。&#x0a;说明：此版本 dsh 不提供 tui profile；headless 是单次命令行任务模式（不启动网页），请在「终端」页执行 dsh --profile headless &quot;任务内容&quot;。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -917,7 +913,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.1.0 · 多实例管理（每个实例独立 DSH_HOME 与工作区，共用干净版 dsh 程序）、启动/停止/重启、实时日志、隔离终端、插件市场安装/更新/卸载、操作约定插件（会话第一轮上下文注入），并可自动接管插件重启后的 DSH 进程。&#x0a;启动方式：使用独立安装目录中的 bin.js，以当前实例的 DSH_HOME 与 workspace 启动；不读取旧版全局 dsh 和 ~\.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.2.0 · 多实例管理（每个实例独立 DSH_HOME 与工作区，共用干净版 dsh 程序）、启动/停止/重启、实时日志、隔离终端、插件市场安装/更新/卸载、操作约定插件（会话第一轮上下文注入），并可自动接管插件重启后的 DSH 进程。&#x0a;启动方式：使用独立安装目录中的 bin.js，以当前实例的 DSH_HOME 与 workspace 启动；不读取旧版全局 dsh 和 ~\.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

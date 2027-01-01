@@ -133,7 +133,7 @@ public partial class MainWindow : Window
                 var loaded = JsonSerializer.Deserialize<LauncherConfig>(File.ReadAllText(_configPath, Encoding.UTF8));
                 if (loaded != null)
                 {
-                    _config.Profile = string.IsNullOrWhiteSpace(loaded.Profile) ? "web" : loaded.Profile;
+                    _config.Profile = NormalizeProfile(loaded.Profile);
                     _config.Port = string.IsNullOrWhiteSpace(loaded.Port) ? "0" : loaded.Port;
                     _config.ExtraArgs = loaded.ExtraArgs ?? "";
                     _config.Proxy = loaded.Proxy ?? "";
@@ -160,6 +160,7 @@ public partial class MainWindow : Window
 
     private void SaveConfig()
     {
+        _config.Profile = NormalizeProfile(_config.Profile);
         SaveActiveInstanceSettings();
         try
         {
@@ -223,13 +224,15 @@ public partial class MainWindow : Window
         return combo.SelectedItem is ComboBoxItem item && item.Content != null ? item.Content.ToString() ?? "web" : "web";
     }
 
+    // 启动器仅支持 web 启动模式：当前 dsh 0.4.x 无 tui profile，
+    // headless 是一次性命令行任务模式（无网页界面，请在「终端」页手动执行）。
+    // 旧配置/旧实例中残留的 tui/headless 一律归一化为 web，避免启动时报 profile 不存在。
+    private static string NormalizeProfile(string? profile) => "web";
+
     private void SetProfilePills(string profile)
     {
         if (ProfileWebRadio == null) return;
-        var p = (profile ?? "web").Trim();
-        ProfileWebRadio.IsChecked = string.Equals(p, "web", StringComparison.OrdinalIgnoreCase);
-        ProfileTuiRadio.IsChecked = string.Equals(p, "tui", StringComparison.OrdinalIgnoreCase);
-        ProfileHeadlessRadio.IsChecked = string.Equals(p, "headless", StringComparison.OrdinalIgnoreCase);
+        ProfileWebRadio.IsChecked = true;
     }
 
     private string BuildArguments()
@@ -387,10 +390,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.1.0 · 干净实例版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 2.2.0 · 干净实例版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.1.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.2.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else

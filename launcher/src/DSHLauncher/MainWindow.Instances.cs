@@ -124,7 +124,7 @@ public partial class MainWindow
 
     private void LoadActiveInstanceSettings()
     {
-        _config.Profile = string.IsNullOrWhiteSpace(_activeInstance.Profile) ? "web" : _activeInstance.Profile;
+        _config.Profile = NormalizeProfile(_activeInstance.Profile);
         _config.Port = string.IsNullOrWhiteSpace(_activeInstance.Port) ? "0" : _activeInstance.Port;
         _config.ExtraArgs = _activeInstance.ExtraArgs ?? "";
         _config.AutoOpen = _activeInstance.AutoOpen;
@@ -133,7 +133,7 @@ public partial class MainWindow
     private void SaveActiveInstanceSettings()
     {
         if (_activeInstance == null || string.IsNullOrWhiteSpace(_activeInstance.Id)) return;
-        _activeInstance.Profile = string.IsNullOrWhiteSpace(_config.Profile) ? "web" : _config.Profile;
+        _activeInstance.Profile = NormalizeProfile(_config.Profile);
         _activeInstance.Port = string.IsNullOrWhiteSpace(_config.Port) ? "0" : _config.Port;
         _activeInstance.ExtraArgs = _config.ExtraArgs ?? "";
         _activeInstance.AutoOpen = _config.AutoOpen;
