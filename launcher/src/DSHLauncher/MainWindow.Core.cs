@@ -180,7 +180,7 @@ public partial class MainWindow : Window
         try
         {
             SideInstanceNameText.Text = _activeInstance.Name;
-            SideVersionText.Text = $"v{_dshVersion} · Clean DSH";
+            SideVersionText.Text = $"DSH v{_dshVersion}";
             ChipApp.Text = $"安装目录  {_appDir}";
             ChipHome.Text = $"数据  {_homeDir}";
             ChipWorkspace.Text = $"工作区  {_workspaceDir}";
@@ -254,7 +254,7 @@ public partial class MainWindow : Window
     {
         var env = $"DSH_HOME={_homeDir}";
         CommandPreviewBox.Text = $"{env}{Environment.NewLine}cd \"{_workspaceDir}\"{Environment.NewLine}\"{_nodeExe}\" {BuildArguments()}";
-        var label = $"{_activeInstance.Name} · {_config.Profile} · Clean DSH";
+        var label = $"{_activeInstance.Name} · {_config.Profile}";
         LogInstanceLabel.Text = label;
         LogPageInstanceLabel.Text = label;
         if (LaunchSubText != null) LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
@@ -390,10 +390,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.2.0 · 干净实例版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 2.3.0 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.2.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.3.0 started, dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else

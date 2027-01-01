@@ -21,7 +21,7 @@ public partial class MainWindow
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.0.0");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.3.0");
         return c;
     }
 
@@ -170,7 +170,7 @@ public partial class MainWindow
                 var local = await DownloadPluginPackageAsync(spec);
                 if (local == null)
                 {
-                    AppendPluginLog("[错误] 下载插件包失败（直连与本地代理均不可用）。");
+                    AppendPluginLog("[错误] 下载插件包失败（请检查网络或在「设置」页填写可用的 HTTP 代理）。");
                     return false;
                 }
                 spec = "file:" + local.Replace('\\', '/');
@@ -381,8 +381,6 @@ public partial class MainWindow
         var proxies = new List<string?>();
         if (!string.IsNullOrWhiteSpace(_config.Proxy)) proxies.Add(_config.Proxy.Trim());
         proxies.Add(null); // direct
-        if (!proxies.Any(p => p != null && p.Contains("7897", StringComparison.Ordinal)))
-            proxies.Add("http://127.0.0.1:7897");
 
         foreach (var proxy in proxies)
         {

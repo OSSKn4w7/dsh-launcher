@@ -97,7 +97,7 @@
                                 <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="26" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock x:Name="SideInstanceNameText" Text="默认实例" FontSize="17" FontWeight="SemiBold" Foreground="#343D4A" HorizontalAlignment="Center" Margin="0,12,0,0" MaxWidth="250" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                            <TextBlock x:Name="SideVersionText" Text="v0.4.0-rc.2 · Clean" FontSize="11" Foreground="#8C8C8C" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                            <TextBlock x:Name="SideVersionText" Text="DSH v0.4.0-rc.2" FontSize="11" Foreground="#8C8C8C" HorizontalAlignment="Center" Margin="0,3,0,0"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                                 <Ellipse x:Name="SideStatusDot" Width="7" Height="7" Fill="#A8B5C7" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideStatusText" Text="已停止" FontSize="11.5" Foreground="#737373" Margin="5,0,0,0"/>
@@ -184,16 +184,16 @@
                                     <StackPanel>
                                         <TextBlock Text="欢迎回来" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="13" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="这是为你准备的全新干净 DSH 实例：与旧版改动完全隔离，不继承任何插件、补丁或旧数据目录。启动后可在这里查看实时日志、停止或重启实例，也可一键打开网页界面。"/>
+                                                   Text="欢迎使用 DSH Launcher。在这里可以管理多个相互隔离的 DSH 实例：每个实例拥有独立的 DSH_HOME、工作区和绑定版本，可分别登录账号、安装插件和保存会话。启动后可在本页查看状态与实时日志、停止或重启实例，并快速打开网页界面。"/>
                                         <WrapPanel Margin="0,12,0,0">
                                             <Border Background="#F4F7FC" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipApp" Text="安装目录  D:\DSH-Clean\app" FontSize="12" Foreground="#3B4A5F"/>
+                                                <TextBlock x:Name="ChipApp" Text="安装目录" FontSize="12" Foreground="#3B4A5F"/>
                                             </Border>
                                             <Border Background="#F4F7FC" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipHome" Text="数据  D:\DSH-Clean\home" FontSize="12" Foreground="#3B4A5F"/>
+                                                <TextBlock x:Name="ChipHome" Text="数据目录" FontSize="12" Foreground="#3B4A5F"/>
                                             </Border>
                                             <Border Background="#F4F7FC" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipWorkspace" Text="工作区  D:\DSH-Clean\workspace" FontSize="12" Foreground="#3B4A5F"/>
+                                                <TextBlock x:Name="ChipWorkspace" Text="工作区" FontSize="12" Foreground="#3B4A5F"/>
                                             </Border>
                                         </WrapPanel>
                                     </StackPanel>
@@ -205,7 +205,7 @@
                                             <TextBlock Text="运行日志" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                                                 <Border Background="#F4F7FC" CornerRadius="7" Padding="10,5" Margin="0,0,8,0">
-                                                    <TextBlock x:Name="LogInstanceLabel" Text="web · Clean DSH" FontSize="12" Foreground="#3B4A5F"/>
+                                                    <TextBlock x:Name="LogInstanceLabel" Text="web · DSH 实例" FontSize="12" Foreground="#3B4A5F"/>
                                                 </Border>
                                                 <CheckBox x:Name="AutoScrollCheck" Content="自动滚动" IsChecked="True" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#3B4A5F"/>
                                                 <Button Content="复制" Style="{StaticResource ToolButton}" Click="CopyLog_Click" ToolTip="复制全部日志"/>
@@ -216,7 +216,7 @@
                                             </StackPanel>
                                         </Grid>
                                         <Border Margin="0,12,0,0" CornerRadius="8" Background="{StaticResource LogBg}" Height="310">
-                                            <TextBox x:Name="LogBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 Clean DSH ...&#x0a;"/>
+                                            <TextBox x:Name="LogBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 DSH ...&#x0a;"/>
                                         </Border>
                                     </StackPanel>
                                 </Border>
@@ -366,8 +366,8 @@
                                                     </Border>
                                                 </Grid>
                                                 <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,12,0,0"/>
-                                                <TextBlock x:Name="SelectedInstancePathText" Text="D:\DSH-Clean" FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                                                <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: D:\DSH-Clean\home · Profile: web" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                                <TextBlock x:Name="SelectedInstancePathText" Text="—" FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                                                <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: — · Profile: web" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                                                 <Grid Margin="0,14,0,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -391,7 +391,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="新建实例" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                                 <TextBlock Margin="0,6,0,10" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="像 PCL 下载游戏版本一样：在「下载」页选择 dsh 版本（会列出最新版本 / 正式版 / 预览版 / 已安装），点击即可安装并创建独立实例。每个实例拥有独立的 home (DSH_HOME) 与 workspace，可独立登录账号、安装插件和保存会话。"/>
+                                                           Text="在「下载」页选择一个 dsh 版本（会列出最新版本 / 正式版 / 预览版 / 已安装），点击即可安装并创建独立的隔离实例。每个实例拥有独立的 home（DSH_HOME）与 workspace，可分别登录账号、安装插件和保存会话。"/>
                                                 <Button Content="前往下载页选择版本" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="GoDownload_Click"/>
                                             </StackPanel>
                                         </Border>
@@ -461,11 +461,11 @@
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <Grid>
-                                            <TextBlock Text="干净性自检" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="环境自检" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                             <Button Content="运行自检" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="RunSelfCheck_Click"/>
                                         </Grid>
                                         <TextBlock Margin="0,10,0,0" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="检查安装是否来自全新 npm 包、是否被注入旧版 infinite-gen-n 改动、DSH_HOME 是否独立于旧版 ~\.dsh、工作区目录是否齐全。结果会显示在下方并写入日志。"/>
+                                                   Text="检查 DSH 程序入口与版本、DSH_HOME 是否为独立目录、工作区分类目录是否齐全，以及启动器配置路径。结果会显示在下方并写入日志。"/>
                                         <TextBox x:Name="SelfCheckBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="150" Text="尚未运行自检。"/>
                                     </StackPanel>
                                 </Border>
@@ -474,9 +474,9 @@
                                     <StackPanel>
                                         <TextBlock Text="启动命令预览" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBox x:Name="CommandPreviewBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="86"
-                                                 Text="node.exe &quot;D:\DSH-Clean\app\node_modules\@deepseek-ai\dsh\lib\bin.js&quot; --profile web --no-open --port 0"/>
+                                                 Text="启动后将在此显示当前实例的实际启动命令。"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="环境变量：DSH_HOME=D:\DSH-Clean\home；工作目录：D:\DSH-Clean\workspace；NODE_OPTIONS 已清空，不继承任何旧版环境改动。"/>
+                                                   Text="环境变量：DSH_HOME 指向当前实例的数据目录；工作目录为当前实例的 workspace；NODE_OPTIONS 已清空，不继承外部环境的额外参数。"/>
                                     </StackPanel>
                                 </Border>
 
@@ -590,7 +590,7 @@
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <TextBlock Text="运行日志（完整）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                         <Border Background="#F4F7FC" CornerRadius="7" Padding="10,5" Margin="12,0,0,0">
-                                            <TextBlock x:Name="LogPageInstanceLabel" Text="web · Clean DSH" FontSize="12" Foreground="#3B4A5F"/>
+                                            <TextBlock x:Name="LogPageInstanceLabel" Text="web · DSH 实例" FontSize="12" Foreground="#3B4A5F"/>
                                         </Border>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -603,7 +603,7 @@
                                 </Grid>
                             </Border>
                             <Border Grid.Row="1" Style="{StaticResource Card}" Padding="10">
-                                <TextBox x:Name="LogPageBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 Clean DSH ...&#x0a;"/>
+                                <TextBox x:Name="LogPageBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 DSH ...&#x0a;"/>
                             </Border>
                         </Grid>
 
@@ -619,7 +619,7 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="隔离终端" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                             <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
-                                                <TextBlock Text="仅作用于 D:\DSH-Clean" FontSize="12" Foreground="{StaticResource Success}"/>
+                                                <TextBlock Text="仅作用于当前实例" FontSize="12" Foreground="{StaticResource Success}"/>
                                             </Border>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -628,7 +628,7 @@
                                         </StackPanel>
                                     </Grid>
                                     <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="19"
-                                               Text="这里的命令会自动设置 DSH_HOME=当前实例的 home，并把 D:\DSH-Clean\app\node_modules\.bin 放到 PATH 最前；dsh / pnpm 只作用于当前清洁实例，不会读写旧版 ~\.dsh，也不会调用全局被改过的 dsh。Enter 运行，↑/↓ 翻历史，支持 cd / pwd / clear。"/>
+                                               Text="这里的命令会自动使用当前实例的隔离环境：DSH_HOME 指向当前实例的 home，并把当前实例绑定版本的 node_modules\.bin 放到 PATH 最前。dsh / pnpm 只作用于当前实例，不依赖全局安装的 dsh 与默认 ~/.dsh。Enter 运行，↑/↓ 翻历史，支持 cd / pwd / clear。"/>
                                     <WrapPanel Margin="0,10,0,0">
                                         <Button Content="插件列表" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web list" Click="TerminalQuickFill_Click" ToolTip="填入命令，按 Enter 运行"/>
                                         <Button Content="安装插件…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web add " Click="TerminalQuickFill_Click"/>
@@ -657,7 +657,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" x:Name="TerminalPromptText" Text="D:\DSH-Clean\workspace&gt;" FontFamily="{StaticResource MonoFont}"
+                                        <TextBlock Grid.Column="0" x:Name="TerminalPromptText" Text="workspace&gt;" FontFamily="{StaticResource MonoFont}"
                                                    FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource AccentDark}" VerticalAlignment="Center"
                                                    Margin="2,0,8,0" MaxWidth="300" TextTrimming="CharacterEllipsis"
                                                    ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
@@ -684,7 +684,7 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="插件管理" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                             <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
-                                                <TextBlock x:Name="PluginProfileBadge" Text="profile: web · D:\DSH-Clean\home" FontSize="12" Foreground="{StaticResource Success}"/>
+                                                <TextBlock x:Name="PluginProfileBadge" Text="profile: web · 独立数据目录" FontSize="12" Foreground="{StaticResource Success}"/>
                                             </Border>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -852,7 +852,7 @@
                                             <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExtraArgsBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12" Text=""/>
                                             <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
                                                 <TextBlock Text="插件下载代理（可选）" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="留空时直连失败后自动尝试 127.0.0.1:7897" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0"/>
+                                                <TextBlock Text="留空时直连；需要时填写 HTTP 代理地址（如 http://127.0.0.1:7890）" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                             </StackPanel>
                                             <TextBox Grid.Row="3" Grid.Column="1" x:Name="ProxyBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12" Text=""/>
                                             <CheckBox Grid.Row="4" Grid.Column="1" x:Name="AutoOpenCheck" Content="就绪后自动在默认浏览器打开网页界面" FontSize="13" Foreground="{StaticResource TextPrimary}" IsChecked="True" Margin="0,0,0,8"/>
@@ -903,7 +903,7 @@
                                     <StackPanel>
                                         <TextBlock Text="版本与自检" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                            <Button Content="检查干净版 DSH 版本" Style="{StaticResource PrimaryButton}" Click="CheckVersion_Click"/>
+                                            <Button Content="检查 DSH 版本" Style="{StaticResource PrimaryButton}" Click="CheckVersion_Click"/>
                                             <Button Content="运行环境自检" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="RunSelfCheck_Click"/>
                                         </StackPanel>
                                         <TextBox x:Name="ToolsResultText" Style="{StaticResource LogBox}" Margin="0,12,0,0" Height="220" Text="点击按钮查看结果。"/>
@@ -913,7 +913,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.2.0 · 多实例管理（每个实例独立 DSH_HOME 与工作区，共用干净版 dsh 程序）、启动/停止/重启、实时日志、隔离终端、插件市场安装/更新/卸载、操作约定插件（会话第一轮上下文注入），并可自动接管插件重启后的 DSH 进程。&#x0a;启动方式：使用独立安装目录中的 bin.js，以当前实例的 DSH_HOME 与 workspace 启动；不读取旧版全局 dsh 和 ~\.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.3.0 · 多实例管理（每个实例拥有独立的 DSH_HOME、工作区与绑定版本）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前实例绑定版本中的 bin.js，以该实例的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

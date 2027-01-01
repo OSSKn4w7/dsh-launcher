@@ -51,7 +51,7 @@ public partial class MainWindow
             if (json == null) json = await DownloadTextAsync(NpmMirrorUrl, proxy);
             if (json == null)
             {
-                DownloadStatusText.Text = "获取版本列表失败（直连与代理均不可用）。";
+                DownloadStatusText.Text = "获取版本列表失败（请检查网络或在「设置」页填写可用的 HTTP 代理）。";
                 return;
             }
 

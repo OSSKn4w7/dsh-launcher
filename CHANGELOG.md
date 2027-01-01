@@ -2,6 +2,19 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.3.0 — 2027-01-01
+
+[Release v2.3.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.3.0)
+
+- 面向公众使用，全面重写启动器界面与提示文案：移除所有特定环境、历史版本与本机路径相关表述。
+- 统一使用「多个相互隔离的 DSH 实例」表述：每个实例拥有独立的 `DSH_HOME`、工作区与绑定的 dsh 版本，可分别登录账号、安装插件和保存会话。
+- 环境自检改为通用的 DSH 环境检查（入口与版本、独立 `DSH_HOME`、工作区分类目录、启动器配置），不再包含特定历史检查项。
+- 移除界面与下载逻辑中写死的本机代理端口；代理改为在「设置」页手动填写（如 `http://127.0.0.1:7890`）。
+- 操作约定插件文案同步更新，默认数据目录表述改为通用的 `~/.dsh`。
+- 版本号 2.3.0。
+
+**附件**：`DSH-Launcher.exe` — 71,852,927 字节，SHA-256 `ECA0435C121BF37B33852CADC606C67B995DF6DB3718C0A724E4D8C97A5C6844`
+
 ## v2.2.0 — 2027-01-01
 
 [Release v2.2.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.2.0)

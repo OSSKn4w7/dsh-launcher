@@ -51,7 +51,7 @@ public partial class MainWindow
                 var json = await DownloadTextAsync(MarketCatalogUrl, proxy);
                 if (json == null)
                 {
-                    AppendPluginLog("[市场] 下载目录失败（直连与代理均不可用）。");
+                    AppendPluginLog("[市场] 下载目录失败（请检查网络或在「设置」页填写可用的 HTTP 代理）。");
                     if (cacheText != null)
                     {
                         var parsed = await Task.Run(() => ParseMarketCatalog(cacheText));
@@ -104,8 +104,6 @@ public partial class MainWindow
         var proxies = new List<string?>();
         if (!string.IsNullOrWhiteSpace(proxySetting)) proxies.Add(proxySetting.Trim());
         proxies.Add(null);
-        if (!proxies.Any(p => p != null && p.Contains("7897", StringComparison.Ordinal)))
-            proxies.Add("http://127.0.0.1:7897");
 
         foreach (var proxy in proxies)
         {

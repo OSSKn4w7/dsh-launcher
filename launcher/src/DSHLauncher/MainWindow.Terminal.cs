@@ -21,7 +21,7 @@ public partial class MainWindow
         _termCwd = _workspaceDir;
         UpdateTerminalPrompt();
         UpdateTerminalUi();
-        AppendTerminalLine("=== DSH-Clean 隔离终端 ===");
+        AppendTerminalLine("=== DSH 隔离终端 ===");
         AppendTerminalLine($"DSH_HOME = {_homeDir}");
         AppendTerminalLine($"dsh      = {Path.Combine(_appDir, "node_modules", ".bin", "dsh.cmd")}（已置于 PATH 最前）");
         AppendTerminalLine($"工作目录 = {_termCwd}");
@@ -223,7 +223,7 @@ public partial class MainWindow
                 StandardErrorEncoding = Encoding.UTF8,
             };
 
-            // 隔离环境：只指向 DSH-Clean 自己的数据目录与干净版 dsh
+            // 隔离环境：只指向当前实例自己的数据目录与绑定的 DSH 版本
             psi.Environment["DSH_HOME"] = _homeDir;
             psi.Environment["NODE_OPTIONS"] = "";
             psi.Environment.Remove("NODE_PATH");

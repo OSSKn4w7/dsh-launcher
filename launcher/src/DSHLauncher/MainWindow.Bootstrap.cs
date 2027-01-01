@@ -183,7 +183,7 @@ public partial class MainWindow
         var msg =
             $"当前目录不能用于初始化：\n{full}\n\n{reason}\n" +
             "为避免污染系统、误删或改动你的文件，本程序不会在此目录初始化、写入或删除任何内容。\n\n" +
-            "请新建一个空文件夹（例如 D:\\DSH-Clean），把 DSH Launcher.exe 复制进去后再运行。\n\n" +
+            "请新建一个空文件夹（例如 D:\\DSH-Launcher），把 DSH Launcher.exe 复制进去后再运行。\n\n" +
             "点击「确定」打开所在文件夹，点击「取消」退出。";
         var r = MessageBox.Show(msg, "DSH Launcher · 请更换目录", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
         if (r == MessageBoxResult.OK) TryOpenFolder(dir);
@@ -307,14 +307,13 @@ public partial class MainWindow
         {
             var appDir = Path.Combine(_rootDir, "app");
             Directory.CreateDirectory(appDir);
-            AppendLog("[初始化] 未检测到 @deepseek-ai/dsh，正在自动安装最新版到 app\\（首次启动需要联网，使用 npm）...");
+            AppendLog("[初始化] 未检测到 DSH 程序（@deepseek-ai/dsh），正在自动安装最新版到 app\\（首次启动需要联网，使用 npm）...");
             WriteLogFile("bootstrap", $"npm install --prefix \"{appDir}\" @deepseek-ai/dsh@latest");
 
             var (exitCode, _) = await RunNpmInstallAsync(appDir, "latest", null);
             if (exitCode != 0 && string.IsNullOrWhiteSpace(_config.Proxy))
             {
-                AppendLog("[初始化] 直连安装失败，尝试通过本机代理 127.0.0.1:7897 重试...");
-                (exitCode, _) = await RunNpmInstallAsync(appDir, "latest", "http://127.0.0.1:7897");
+                AppendLog("[初始化] 直连安装失败；请在「设置」页填写可用的 HTTP 代理后重试。");
             }
 
             if (exitCode == 0)

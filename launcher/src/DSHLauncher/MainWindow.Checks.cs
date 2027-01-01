@@ -25,7 +25,7 @@ public partial class MainWindow
         if (btn != null) btn.IsEnabled = false;
         try
         {
-            AppendLog("[自检] 正在运行干净性自检 ...");
+            AppendLog("[自检] 正在运行环境自检 ...");
             var text = await Task.Run(() => BuildSelfCheckText());
             ShowCheckResult("自检", text);
         }
@@ -43,62 +43,23 @@ public partial class MainWindow
     {
         var sb = new StringBuilder();
         var okAll = true;
-        sb.AppendLine("=== Clean DSH 环境自检 ===");
-        sb.AppendLine($"[信息] 当前实例: {_activeInstance.Name} · 根目录 {ResolveInstanceDir(_activeInstance)}");
+        sb.AppendLine("=== DSH 环境自检 ===");
+        sb.AppendLine($"[信息] 当前实例: {_activeInstance.Name} · 实例目录 {ResolveInstanceDir(_activeInstance)}");
 
         var binOk = File.Exists(_dshBin);
         okAll &= binOk;
         sb.AppendLine($"{(binOk ? "[通过]" : "[失败]")} DSH 入口: {_dshBin}");
-        sb.AppendLine($"{(binOk ? "[通过]" : "[失败]")} DSH 版本: {_dshVersion}（来自独立安装的 package.json）");
+        sb.AppendLine($"{(binOk ? "[通过]" : "[失败]")} DSH 版本: {_dshVersion}");
 
-        var markers = new List<string>();
-        try
-        {
-            var root = Path.Combine(_appDir, "node_modules", "@deepseek-ai");
-            foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
-            {
-                var name = Path.GetFileName(file);
-                if (name.Contains("infinite-gen-n", StringComparison.OrdinalIgnoreCase))
-                {
-                    markers.Add(file);
-                    continue;
-                }
-                if (name.EndsWith(".js", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".mjs", StringComparison.OrdinalIgnoreCase))
-                {
-                    try
-                    {
-                        var content = File.ReadAllText(file);
-                        if (content.Contains("infinite-gen-n-hide-console", StringComparison.Ordinal) ||
-                            content.Contains("infinite-gen-n-child-process", StringComparison.Ordinal))
-                            markers.Add(file);
-                    }
-                    catch { /* skip unreadable files */ }
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            sb.AppendLine($"[警告] 扫描旧版注入标记时出错: {ex.Message}");
-        }
-
-        okAll &= markers.Count == 0;
-        if (markers.Count == 0)
-            sb.AppendLine("[通过] 旧版注入标记检查: 未发现 infinite-gen-n / hide-console 等本地改动");
-        else
-        {
-            sb.AppendLine($"[失败] 旧版注入标记检查: 发现 {markers.Count} 个文件包含旧版改动:");
-            foreach (var m in markers.Take(8)) sb.AppendLine("        " + m);
-        }
-
-        var oldHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dsh");
+        var defaultHome = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".dsh");
         bool separate;
         try
         {
-            separate = !string.Equals(Path.GetFullPath(_homeDir).TrimEnd('\\'), Path.GetFullPath(oldHome).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            separate = !string.Equals(Path.GetFullPath(_homeDir).TrimEnd('\\'), Path.GetFullPath(defaultHome).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
         }
         catch { separate = true; }
         okAll &= separate;
-        sb.AppendLine($"{(separate ? "[通过]" : "[失败]")} DSH_HOME 独立于旧版 ~/.dsh: {_homeDir}");
+        sb.AppendLine($"{(separate ? "[通过]" : "[失败]")} DSH_HOME 使用独立目录（不同于默认 ~/.dsh）: {_homeDir}");
         sb.AppendLine($"{(Directory.Exists(_homeDir) ? "[通过]" : "[失败]")} DSH_HOME 目录存在");
 
         var subs = new[] { "projects", "documents", "data", "outputs", "files", "temp" };
@@ -112,7 +73,7 @@ public partial class MainWindow
 
         if (File.Exists(_configPath))
             sb.AppendLine($"[信息] 启动器配置: {_configPath}");
-        sb.AppendLine(okAll ? "=== 结论: 全部通过，干净实例配置正常 ===" : "=== 结论: 存在失败项，请查看上面标记 [失败] 的行 ===");
+        sb.AppendLine(okAll ? "=== 结论: 全部通过，实例环境正常 ===" : "=== 结论: 存在异常项，请查看上面标记 [失败] 的行 ===");
         return sb.ToString();
     }
 
@@ -122,7 +83,7 @@ public partial class MainWindow
         if (btn != null) btn.IsEnabled = false;
         try
         {
-            AppendLog("[检查] 正在运行干净版 dsh --version ...");
+            AppendLog("[检查] 正在运行 dsh --version ...");
             var result = await Task.Run(() =>
             {
                 try

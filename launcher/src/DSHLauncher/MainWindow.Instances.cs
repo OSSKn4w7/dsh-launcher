@@ -313,7 +313,7 @@ public partial class MainWindow
         }
         if (string.Equals(_activeInstance.Dir?.Trim(), ".", StringComparison.Ordinal))
         {
-            AppendLog("[实例] 默认实例就是根目录的 home / workspace（你正在使用的实例），启动器不会删除它；如需清理请手动处理。");
+            AppendLog("[实例] 默认实例使用根目录下的 home / workspace，启动器不会删除它；如需清理请手动处理。");
             return;
         }
 

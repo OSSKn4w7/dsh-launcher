@@ -13,7 +13,7 @@ public partial class MainWindow
         if (IsRunning) return;
         if (!File.Exists(_dshBin))
         {
-            AppendLog($"[错误] 找不到干净版 DSH 入口: {_dshBin}");
+            AppendLog($"[错误] 找不到 DSH 入口: {_dshBin}（请检查当前实例绑定的版本是否已安装）");
             UpdateUi();
             return;
         }

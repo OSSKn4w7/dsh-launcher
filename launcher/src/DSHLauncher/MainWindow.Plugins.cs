@@ -289,7 +289,7 @@ public partial class MainWindow
     {
         var name = (sender as FrameworkElement)?.Tag?.ToString();
         if (string.IsNullOrWhiteSpace(name)) return;
-        var answer = MessageBox.Show($"确定要从干净版 {_config.Profile} profile 卸载插件 {name} 吗？\n\n卸载后需要重启 DSH 生效。", "卸载插件",
+        var answer = MessageBox.Show($"确定要从当前实例的 {_config.Profile} profile 卸载插件 {name} 吗？\n\n卸载后需要重启 DSH 生效。", "卸载插件",
             MessageBoxButton.YesNo, MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
         _ = ExecutePluginOperationAsync("remove", name, name);
