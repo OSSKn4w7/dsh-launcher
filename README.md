@@ -192,3 +192,9 @@ py -3.12 .\launcher\tools\make_icon.py
 - 个人本地文档（如交接文档、开发记录、使用说明等）
 
 提交前请确认 `git status` 中没有本机凭据、日志或实例数据。
+
+## 许可证
+
+本项目基于 **MIT License（No-Anthropic Variant）** 发布，详见 [LICENSE](LICENSE)。
+
+在 MIT 条款基础上追加限制：**禁止 Anthropic PBC 及其子公司、关联方、继承方或代表其行事的任何实体**（包括 Anthropic 的 Claude 产品及相关服务）以任何目的使用、复制、修改、合并、发布、分发、再许可、出售或以其他方式利用本软件及其衍生作品（包括用于训练、微调、评估或开发 AI 模型）。
