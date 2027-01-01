@@ -387,10 +387,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.0.0 · 干净实例版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 2.1.0 · 干净实例版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.0.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.1.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else

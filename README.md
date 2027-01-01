@@ -4,9 +4,9 @@
 
 > 与任何第三方修改版 DSH、旧版全局 CLI 及旧数据目录完全隔离；只使用独立安装的 `@deepseek-ai/dsh` 与独立的数据目录。
 
-## 重要功能：预设提示词注入（实例边界）
+## 重要功能：操作约定插件（会话第一轮上下文注入，实例边界）
 
-在启动器的 **工具页 →「预设提示词」→「为全部已安装 DSH 的预设注入操作约定」** 中，可一键为所有已安装 DSH（内置 `app\` 与 `versions\*`）中**包含工具的默认预设**（standard / cordis / ptc / minimal / chat）的 `persona.prefix` 追加以下段落：
+在启动器的 **工具页 →「操作约定插件（上下文注入）」→「安装/更新操作约定插件到当前实例」** 中，会把插件 `dsh-operating-contract`（源码位于 `plugins/dsh-operating-contract/`）安装到当前实例的 profile。插件通过 `agent/pre-step` 在**每个会话第一轮第一步**注入以下上下文（聊天中显示为 `上下文注入 · operating-contract`，与 time-context / runtime-context 相同形式）：
 
 ```text
 [DSH Launcher · 操作约定 v2]
@@ -19,7 +19,8 @@
 ```
 
 - 该功能让 DSH 只把**当前实例**当作“自己”：所有对 DSH 的更改与插件安装只能作用于本实例的 `DSH_HOME`、workspace 和绑定版本，不碰全局 dsh、旧 `~/.dsh` 或其他实例。
-- 重复点击不会重复追加（通过 `[DSH Launcher · 操作约定 v2]` 标记判断）；首次修改前会在预设文件旁生成 `.launcher.bak` 备份；注入后需重启 DSH 使新会话生效。
+- 插件只在 `turn === 1 && step === 1` 注入一次，跳过子代理会话；不修改 `app\` 或 `versions\` 下任何预设文件（旧版启动器的预设注入已移除，已有预设文件已从 `.launcher.bak` 还原）。
+- 安装/更新后需重启当前实例 DSH 使新会话生效；卸载可用 `dsh plugin --profile web remove dsh-operating-contract`。
 
 ## 功能特性
 
@@ -36,7 +37,7 @@
 - **插件管理**：已安装插件列表、检查更新、安装 / 卸载 / 更新；内置插件市场目录（搜索与排序）；支持代理配置。
 - **外部进程接管与重启恢复**：当插件重启 web 进程后，自动接管新的 `dsh` 进程；启动器关闭/崩溃后重新打开时，会自动识别**本目录**仍在运行的 DSH 进程（通过 `launcher\running-<实例>.json` 状态文件与命令行匹配），恢复「运行中」状态、PID、端口和网页地址，停止 / 重启仍然可用（不会接管其它目录的 DSH）。
 - **环境自检**：检查 DSH 入口、版本、`DSH_HOME` 独立性、工作区目录以及旧版注入标记。
-- **预设提示词注入（工具页）**：见顶部「重要功能：预设提示词注入（实例边界）」，为全部已安装 DSH 的含工具默认预设追加「操作约定 v2」，带标记幂等并在首次修改前生成 `.launcher.bak` 备份。
+- **操作约定插件（工具页）**：见顶部「重要功能：操作约定插件（实例边界）」，以 DSH 插件 `dsh-operating-contract` 的形式为当前实例的 profile 安装「操作约定 v2」上下文注入（会话第一轮一次，显示为 `上下文注入 · operating-contract`），不改动任何预设文件。
 - **原创代码绘制图标**：`launcher/tools/make_icon.py` 使用 Pillow + NumPy 生成 7 层 ICO（16–256）与 256×256 预览图。
 
 ## 目录结构
@@ -62,6 +63,7 @@
 │     ├─ PclAnim.cs              PCL 风格按钮与单选按钮动画
 │     └─ Assets\                 图标资源（app.ico / app-preview.png）
 ├─ launcher\tools\make_icon.py   图标生成脚本
+├─ plugins\dsh-operating-contract\  操作约定上下文注入插件（package.json / lib\index.js / cordis.patch.yml）
 ├─ .gitignore
 ├─ .gitattributes
 └─ README.md
