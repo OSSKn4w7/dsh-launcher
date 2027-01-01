@@ -1,0 +1,38 @@
+# 更新日志
+
+本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
+
+## v2.1.0 — 2027-01-01
+
+[Release v2.1.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.1.0)
+
+- 操作约定注入从「修改预设 YAML」改为 DSH 插件 `dsh-operating-contract`（源码见 [`plugins/dsh-operating-contract/`](plugins/dsh-operating-contract/)）：
+  - 每个会话第一轮的第一步通过 `agent/pre-step` 注入「操作约定 v2」，界面显示为「上下文注入 · operating-contract」；
+  - 跳过子代理会话，按来源去重，不修改 `app\` 或 `versions\` 下的任何预设文件。
+- 启动器工具页卡片改为「操作约定插件（上下文注入）」，按钮「安装/更新操作约定插件到当前实例」：把内嵌插件文件写入当前实例 `workspace\files\plugins\dsh-operating-contract\`，并在隔离环境执行 `dsh plugin --profile <profile> add --force file:<dir>`。
+- 启动器版本号 2.1.0；保留启动器重开/重启后接管本目录 DSH 并恢复网页地址的能力。
+
+**附件**：`DSH-Launcher.exe` — 71,853,635 字节，SHA-256 `80120D145072AC3801189570F70E9BF613766FE72CF4413776EF9096D88C29DF`
+
+## v2.0.1 — 2027-01-01
+
+[Release v2.0.1](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.0.1)
+
+- 预设提示词注入 v2：为所有已安装 DSH 的含工具默认预设追加「操作约定 v2」（实例边界、插件安装仅限当前实例）。
+- 启动器关闭/重启后重新打开时自动接管本目录仍在运行的 DSH，恢复「运行中」状态、PID、端口和带 token 的网页地址（运行状态文件 `launcher\running-<实例>.json`，仅匹配本目录）。
+- 许可证改为 **The No Anthropic License v1.0**（MIT 原文 + EXCLUDED PARTIES 条款）。
+
+**附件**：`DSH-Launcher.exe` — 71,852,288 字节，SHA-256 `26F9DD9702422AE8920C34B8B4B964B3D006127E2AE2987397D9E491E2BD763A`
+
+## v2.0.0 — 2027-01-01
+
+[Release v2.0.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.0.0)
+
+- 首个公开版本：DSH Launcher NEO 2.0.0。
+- 多实例管理（独立 `home` / `workspace` / profile / 端口 / 绑定版本）、版本隔离（`app\` 与 `versions\<版本>\`）、PCL 式下载页新建实例。
+- PCL2 风格界面与完整动效（圆角窗口、卡片错峰淡入、按钮缩放回弹、胶囊导航）。
+- 隔离终端、实时日志、插件管理与内置插件市场、环境自检。
+- 单 EXE 任意目录模式：首次运行自动初始化目录并在缺少 dsh 时通过 npm 安装 `@deepseek-ai/dsh@latest`；受保护目录拒绝、非空目录询问保留或清空。
+- 首次启动桌面快捷方式询问（应用内弹窗，仅询问一次）。
+- 原创代码绘制图标（`launcher/tools/make_icon.py`，7 层 ICO）。
+- 许可证：The No Anthropic License v1.0。

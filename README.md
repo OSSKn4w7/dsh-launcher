@@ -195,6 +195,10 @@ py -3.12 .\launcher\tools\make_icon.py
 
 提交前请确认 `git status` 中没有本机凭据、日志或实例数据。
 
+## 版本历史
+
+各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.1.0**。
+
 ## 许可证
 
 本项目采用社区公开的 **The No Anthropic License v1.0**（[QPerKz888/no-anthropic-license](https://github.com/QPerKz888/no-anthropic-license)），详见 [LICENSE](LICENSE)。
