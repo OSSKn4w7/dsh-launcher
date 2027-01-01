@@ -50,6 +50,7 @@ public partial class MainWindow
 
             proc.Start();
             _proc = proc;
+            SaveRunState(proc.Id, null, 0);
             proc.BeginOutputReadLine();
             proc.BeginErrorReadLine();
 
@@ -76,6 +77,8 @@ public partial class MainWindow
         {
             _adoptedProc = null;
             _adoptedPort = 0;
+            _webUrl = null;
+            ClearRunState();
             try
             {
                 if (!adopted.HasExited)
@@ -103,6 +106,7 @@ public partial class MainWindow
         if (proc == null) return;
         _proc = null;
         _webUrl = null;
+        ClearRunState();
         try
         {
             if (!proc.HasExited)
@@ -147,6 +151,7 @@ public partial class MainWindow
             if (foundUrl != null && _webUrl != foundUrl)
             {
                 _webUrl = foundUrl;
+                if (_proc != null) SaveRunState(_proc.Id, foundUrl, ParsePortFromUrl(foundUrl));
                 AppendLog($"[就绪] 网页界面: {foundUrl}");
                 UpdateUi();
                 if (_config.AutoOpen && !_autoOpened)

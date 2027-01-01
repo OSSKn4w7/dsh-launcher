@@ -353,6 +353,8 @@ public partial class MainWindow : Window
             {
                 _adoptedProc = null;
                 _adoptedPort = 0;
+                _webUrl = null;
+                ClearRunState();
                 AppendLog("[退出] 接管的 DSH 进程已结束。");
                 UpdateUi();
                 TryAdoptExternalAsync(2, 400);
@@ -391,8 +393,8 @@ public partial class MainWindow : Window
         WriteLogFile("launcher", $"DSH Launcher NEO 2.0.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
-        // 单 EXE 任意目录模式：启动时不再自动接管机器上其它目录的 DSH 进程，
-        // 仅在「本启动器启动的进程退出」后才检测插件重启接管（HandleOwnProcessExit）。
+        else
+            OnStartupAdopt(); // 恢复/接管本目录下仍在运行的 DSH（只匹配本根目录，不碰其它目录）
 
         _currentPage = PageHome;
         AnimatePageIn(PageHome);
