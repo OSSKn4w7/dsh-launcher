@@ -1,0 +1,162 @@
+# DSH Launcher
+
+一个面向 `@deepseek-ai/dsh`（DeepSeek Harness）的 Windows 桌面启动器：支持多实例、版本隔离、隔离终端、插件市场，并以 PCL2 风格的界面与动效呈现。
+
+> 与任何第三方修改版 DSH、旧版全局 CLI 及旧数据目录完全隔离；只使用独立安装的 `@deepseek-ai/dsh` 与独立的数据目录。
+
+## 功能特性
+
+- **多实例管理**：每个实例拥有独立的 `home`（`DSH_HOME`）、`workspace`、profile、端口、额外参数与绑定版本，互不干扰。
+- **PCL 式下载页新建实例**：从 npm registry 获取 `@deepseek-ai/dsh` 全部版本（最新版本 / 正式版 / 预览版 / 已安装），点击任意版本即安装（如需要）并创建绑定该版本的新实例。
+- **版本隔离**：实例可绑定内置 `app\` 目录或 `versions\<版本>\` 下任意已安装版本；也支持在实例页输入版本号通过 npm 安装指定版本（如 `0.4.0-rc.2`、`latest`）。
+- **PCL2 风格界面与动效**：蓝底圆角窗口、左侧实例栏、主色描边按钮、胶囊导航、页面卡片错峰淡入、按钮悬停渐变与按下回弹等（详见下方“界面与致谢”）。
+- **启动控制**：启动 / 停止（结束整棵进程树）/ 重启、实时日志、自动打开带 token 的本地网页界面。
+- **隔离终端**：每条命令自动设置当前实例的 `DSH_HOME`，将干净版 dsh 的 `node_modules\.bin` 置于 PATH 最前，支持 `cd / pwd / clear / help` 与命令历史。
+- **插件管理**：已安装插件列表、检查更新、安装 / 卸载 / 更新；内置插件市场目录（搜索与排序）；支持代理配置。
+- **外部进程接管**：当插件重启 web 进程后，自动接管新的 `dsh` 进程，停止 / 重启仍然可用。
+- **环境自检**：检查 DSH 入口、版本、`DSH_HOME` 独立性、工作区目录以及旧版注入标记。
+- **原创代码绘制图标**：`launcher/tools/make_icon.py` 使用 Pillow + NumPy 生成 7 层 ICO（16–256）与 256×256 预览图。
+
+## 目录结构
+
+```text
+<项目根目录>\
+├─ launcher\
+│  ├─ config.example.json        全局设置模板（Profile/Port/ExtraArgs/Proxy/AutoOpen/StopOnClose）
+│  ├─ instances.example.json     实例注册表模板（SelectedId + Instances[]）
+│  └─ src\DSHLauncher\           WPF 启动器源码（.NET 8，单文件自包含发布）
+│     ├─ App.xaml / App.xaml.cs  全局样式与 PCL 调色板
+│     ├─ MainWindow.xaml         窗口布局与全部页面
+│     ├─ MainWindow.Core.cs      路径解析、配置读写、页面切换动画、UI 刷新
+│     ├─ MainWindow.Instances.cs 多实例注册表、创建 / 切换 / 重命名 / 删除
+│     ├─ MainWindow.Versions.cs  版本识别、切换与 npm 安装
+│     ├─ MainWindow.Download.cs  PCL 式下载页（registry 版本列表）
+│     ├─ MainWindow.Process.cs   启动 / 停止 / 重启与日志
+│     ├─ MainWindow.External.cs  外部 DSH 进程接管
+│     ├─ MainWindow.Terminal.cs  隔离终端
+│     ├─ MainWindow.Plugins.cs / PluginOps.cs / Market.cs 插件管理
+│     ├─ MainWindow.Checks.cs    环境自检
+│     ├─ MainWindow.Actions.cs   目录 / 日志 / 设置按钮
+│     ├─ PclAnim.cs              PCL 风格按钮与单选按钮动画
+│     └─ Assets\                 图标资源（app.ico / app-preview.png）
+├─ launcher\tools\make_icon.py   图标生成脚本
+├─ .gitignore
+├─ .gitattributes
+└─ README.md
+```
+
+运行时目录（**均被 `.gitignore` 排除，不会进入仓库**）：
+
+```text
+app\                 内置干净版 dsh（npm 独立安装）
+versions\            通过启动器安装的其他 dsh 版本
+home\                默认实例的 DSH_HOME（凭据、会话、插件、缓存）
+workspace\           默认实例的工作区（projects / documents / data / outputs / files / temp）
+instances\           新建实例的数据目录（每个实例含 home\ 与 workspace\）
+launcher\config.json     本机全局设置（首次保存设置后生成）
+launcher\instances.json  本机实例注册表（首次运行自动生成）
+launcher\logs\       运行日志（含本地访问 token，敏感）
+launcher\cache\      插件市场目录缓存
+launcher\publish\    发布产物
+```
+
+## 环境要求
+
+- Windows 10/11 x64
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)（构建启动器）
+- [Node.js](https://nodejs.org/)（运行 dsh 与 npm 安装插件 / 版本）
+- Python 3.12 + Pillow + NumPy（仅重新生成图标时需要）
+
+## 快速开始
+
+### 1. 克隆并安装 dsh
+
+```powershell
+git clone <仓库地址> D:\DSH-Clean
+cd D:\DSH-Clean
+
+# 安装一份干净的 dsh 到 app\（首次使用必需；版本可按需替换）
+npm install --prefix ".\app" "@deepseek-ai/dsh@0.4.0-rc.2" --prefer-online --no-audit --no-fund
+```
+
+启动器通过“从自身所在目录向上查找 `app\node_modules\@deepseek-ai\dsh`”定位项目根目录，因此仓库可以放在任意路径。
+
+### 2. 构建启动器
+
+```powershell
+dotnet publish ".\launcher\src\DSHLauncher\DSHLauncher.csproj" -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+  -o ".\launcher\publish" -v q
+Copy-Item ".\launcher\publish\DSH Launcher.exe" ".\DSH Launcher.exe" -Force
+```
+
+### 3. 使用
+
+- 双击 `DSH Launcher.exe`；左侧大按钮启动 / 停止当前实例。
+- **实例**页：查看 / 切换 / 重命名 / 收藏 / 删除实例，查看或设置当前实例的 dsh 版本。
+- **下载**页：从 npm 版本列表中选择版本，点击即安装并创建绑定该版本的新实例。
+- **日志 / 终端 / 插件 / 设置 / 工具**页：实时日志、隔离终端、插件管理与市场、全局与实例设置、环境自检。
+- 首次运行时会自动将根目录 `home\` / `workspace\` 注册为“默认实例”，并生成 `launcher\config.json` 与 `launcher\instances.json`。
+
+## 配置说明
+
+`launcher\config.example.json`：
+
+```json
+{
+  "Profile": "web",
+  "Port": "0",
+  "ExtraArgs": "",
+  "Proxy": "",
+  "AutoOpen": true,
+  "StopOnClose": true
+}
+```
+
+- `Profile` / `Port` / `ExtraArgs` / `AutoOpen` 属于当前实例（保存在 `launcher\instances.json`）。
+- `Proxy`（可选下载代理，如 `http://127.0.0.1:7897`）与 `StopOnClose` 为全局设置。
+- `Port=0` 表示由系统自动分配空闲端口；修改后重启 dsh 生效。
+
+`launcher\instances.example.json` 展示实例注册表结构；每个实例包含 `Id / Name / Dir / Profile / Port / ExtraArgs / AutoOpen / Favorite / CreatedAt / VersionDir`。`VersionDir` 为 `app` 或 `versions\<版本>`。
+
+## 启动与隔离原理
+
+```text
+node.exe app\node_modules\@deepseek-ai\dsh\lib\bin.js --profile <profile> --no-open --port <port> [ExtraArgs]
+工作目录: 当前实例 workspace
+环境变量: DSH_HOME=当前实例 home; NODE_OPTIONS=""; 移除 NODE_PATH; DSH_LAUNCHER=1
+```
+
+- 启动器不调用全局 `dsh` / `dsh.cmd` / PowerShell 别名，直接调用 `node.exe` + `bin.js`。
+- 每个实例的凭据、会话、插件、缓存全部位于实例自己的 `home` 与 `workspace` 中。
+- 端口默认 `--port 0` 自动分配，避免与其它实例冲突。
+- 停止实例使用 `Kill(entireProcessTree: true)`，包含 dsh 派生的子进程。
+
+## 重新生成图标
+
+```powershell
+py -3.12 .\launcher\tools\make_icon.py
+```
+
+脚本按 16/24/32/48/64/128/256 各自独立超采样绘制并写入 `launcher\src\DSHLauncher\Assets\app.ico`（7 层 32bpp）与 `app-preview.png`（256×256 RGBA）。重新发布 EXE 后图标生效。
+
+## 社区插件说明
+
+启动器可管理 `@deepseek-ai/dsh` 的任意 profile 插件；插件市场目录来源于社区公开列表。插件内容、兼容性与授权由各自作者负责，启动器仅负责安装 / 卸载 / 更新操作。
+
+## 界面与致谢
+
+- 界面布局、配色与动效参考 [PCL2（Hex-Dragon/PCL2）](https://github.com/Hex-Dragon/PCL2) 的设计规范进行原创实现，未包含其源代码、图标或素材。
+- 图标为原创设计，由 `launcher\tools\make_icon.py` 代码绘制。
+- 图标设计方法参考了社区 skill：`jaksenc/icon-design` 与 `ronykax/skills`（draw-icons）。
+
+## 仓库卫生约定
+
+`.gitignore` 默认排除所有运行时数据、本地实例与个人文档，包括：
+
+- `app/`、`versions/`、`home/`、`workspace/`、`instances/`
+- `launcher/config.json`、`launcher/instances.json`、`launcher/logs/`、`launcher/cache/`、`launcher/publish/`
+- `bin/`、`obj/`、`*.exe`、`*.exe.old`、`*.log`
+- 个人本地文档（如交接文档、开发记录、使用说明等）
+
+提交前请确认 `git status` 中没有本机凭据、日志或实例数据。

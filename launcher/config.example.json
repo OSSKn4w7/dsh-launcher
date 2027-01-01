@@ -1,0 +1,8 @@
+{
+  "Profile": "web",
+  "Port": "0",
+  "ExtraArgs": "",
+  "Proxy": "",
+  "AutoOpen": true,
+  "StopOnClose": true
+}

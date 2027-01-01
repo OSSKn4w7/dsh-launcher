@@ -1,0 +1,594 @@
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+
+namespace DSHLauncher;
+
+public partial class MainWindow : Window
+{
+    private sealed class LauncherConfig
+    {
+        public string Profile { get; set; } = "web";
+        public string Port { get; set; } = "0";
+        public string ExtraArgs { get; set; } = "";
+        public string Proxy { get; set; } = "";
+        public bool AutoOpen { get; set; } = true;
+        public bool StopOnClose { get; set; } = true;
+    }
+
+    private readonly string _rootDir;
+    private string _appDir;
+    private string _homeDir;
+    private string _workspaceDir;
+    private readonly string _launcherDir;
+    private readonly string _logsDir;
+    private readonly string _configPath;
+    private readonly string _registryPath;
+    private readonly string _instancesDir;
+    private readonly string _versionsDir;
+    private string _dshBin;
+    private readonly string _nodeExe;
+    private readonly string _logFile;
+
+    private readonly LauncherConfig _config = new();
+    private readonly InstanceRegistry _registry = new();
+    private InstanceEntry _activeInstance = new();
+    private readonly object _fileLock = new();
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    private Process? _proc;
+    private DateTime _startedAt;
+    private string? _webUrl;
+    private bool _autoOpened;
+    private bool _busy;
+    private bool _loading;
+    private string _dshVersion = "0.4.0-rc.2";
+
+    private static readonly Regex UrlRegex = new(@"https?://[^\s""'<>]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Brush AccentBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x7B, 0xF6));
+    private static readonly Brush DangerBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0x55, 0x55));
+    private static readonly Brush SuccessBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0xB2, 0x6F));
+    private static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x90));
+    private static readonly Brush RunningBg = new SolidColorBrush(Color.FromRgb(0xE8, 0xF7, 0xEF));
+    private static readonly Brush StoppedBg = new SolidColorBrush(Color.FromRgb(0xEE, 0xF2, 0xF8));
+
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        _rootDir = ResolveRootDir();
+        _appDir = Path.Combine(_rootDir, "app");
+        _launcherDir = Path.Combine(_rootDir, "launcher");
+        _logsDir = Path.Combine(_launcherDir, "logs");
+        _configPath = Path.Combine(_launcherDir, "config.json");
+        _registryPath = Path.Combine(_launcherDir, "instances.json");
+        _instancesDir = Path.Combine(_rootDir, "instances");
+        _versionsDir = Path.Combine(_rootDir, "versions");
+        _homeDir = Path.Combine(_rootDir, "home");
+        _workspaceDir = Path.Combine(_rootDir, "workspace");
+        _dshBin = Path.Combine(_appDir, "node_modules", "@deepseek-ai", "dsh", "lib", "bin.js");
+        _nodeExe = ResolveNode();
+        Directory.CreateDirectory(_logsDir);
+        _logFile = Path.Combine(_logsDir, $"launcher_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+
+        LoadConfig();
+        LoadRegistry();
+        ApplyActiveInstancePaths();
+        ApplyActiveVersion();
+        _timer.Tick += (_, _) => OnTick();
+        _timer.Start();
+    }
+
+    private static string ResolveRootDir()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
+        for (var i = 0; i < 4 && dir != null; i++, dir = dir.Parent)
+        {
+            if (Directory.Exists(Path.Combine(dir.FullName, "app", "node_modules", "@deepseek-ai", "dsh")))
+                return dir.FullName;
+        }
+        return AppContext.BaseDirectory;
+    }
+
+    private static string ResolveNode()
+    {
+        var fixedPath = @"C:\Program Files\nodejs\node.exe";
+        if (File.Exists(fixedPath)) return fixedPath;
+        var path = Environment.GetEnvironmentVariable("PATH") ?? "";
+        foreach (var part in path.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            try
+            {
+                var candidate = Path.Combine(part.Trim(), "node.exe");
+                if (File.Exists(candidate)) return candidate;
+            }
+            catch { /* ignore malformed PATH entries */ }
+        }
+        return "node.exe";
+    }
+
+    private void LoadConfig()
+    {
+        try
+        {
+            if (File.Exists(_configPath))
+            {
+                var loaded = JsonSerializer.Deserialize<LauncherConfig>(File.ReadAllText(_configPath, Encoding.UTF8));
+                if (loaded != null)
+                {
+                    _config.Profile = string.IsNullOrWhiteSpace(loaded.Profile) ? "web" : loaded.Profile;
+                    _config.Port = string.IsNullOrWhiteSpace(loaded.Port) ? "0" : loaded.Port;
+                    _config.ExtraArgs = loaded.ExtraArgs ?? "";
+                    _config.Proxy = loaded.Proxy ?? "";
+                    _config.AutoOpen = loaded.AutoOpen;
+                    _config.StopOnClose = loaded.StopOnClose;
+                }
+            }
+        }
+        catch { /* fall back to defaults when config is corrupt */ }
+
+        try
+        {
+            var pkg = Path.Combine(_appDir, "node_modules", "@deepseek-ai", "dsh", "package.json");
+            if (File.Exists(pkg))
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(pkg, Encoding.UTF8));
+                if (doc.RootElement.TryGetProperty("version", out var v) && v.GetString() is { Length: > 0 } ver)
+                    _dshVersion = ver;
+            }
+        }
+        catch { /* keep default version label */ }
+    }
+
+    private void SaveConfig()
+    {
+        SaveActiveInstanceSettings();
+        try
+        {
+            Directory.CreateDirectory(_launcherDir);
+            File.WriteAllText(_configPath, JsonSerializer.Serialize(_config, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[警告] 保存设置失败: {ex.Message}");
+        }
+        SaveRegistry();
+    }
+
+    private void LoadSettingsToUi()
+    {
+        _loading = true;
+        try
+        {
+            SideInstanceNameText.Text = _activeInstance.Name;
+            SideVersionText.Text = $"v{_dshVersion} · Clean DSH";
+            ChipApp.Text = $"安装目录  {_appDir}";
+            ChipHome.Text = $"数据  {_homeDir}";
+            ChipWorkspace.Text = $"工作区  {_workspaceDir}";
+            InstAppText.Text = _appDir;
+            InstHomeText.Text = _homeDir;
+            InstWorkspaceText.Text = _workspaceDir;
+            InstLogsText.Text = _logsDir;
+            InstNodeText.Text = _nodeExe;
+            SetProfilePills(_config.Profile);
+            SelectComboByText(SettingsProfileCombo, _config.Profile);
+            PortBox.Text = _config.Port;
+            ExtraArgsBox.Text = _config.ExtraArgs;
+            if (ProxyBox != null) ProxyBox.Text = _config.Proxy;
+            AutoOpenCheck.IsChecked = _config.AutoOpen;
+            StopOnCloseCheck.IsChecked = _config.StopOnClose;
+            UpdateCommandPreview();
+            UpdateUi();
+            RefreshInstanceListUi();
+            UpdateInstanceDetailUi();
+            RefreshVersionUi();
+            RefreshInstalledPlugins();
+        }
+        finally { _loading = false; }
+    }
+
+    private static void SelectComboByText(ComboBox combo, string text)
+    {
+        for (var i = 0; i < combo.Items.Count; i++)
+        {
+            if (combo.Items[i] is ComboBoxItem item && string.Equals(item.Content?.ToString(), text, StringComparison.OrdinalIgnoreCase))
+            {
+                combo.SelectedIndex = i;
+                return;
+            }
+        }
+        combo.SelectedIndex = 0;
+    }
+
+    private static string ComboText(ComboBox combo)
+    {
+        return combo.SelectedItem is ComboBoxItem item && item.Content != null ? item.Content.ToString() ?? "web" : "web";
+    }
+
+    private void SetProfilePills(string profile)
+    {
+        if (ProfileWebRadio == null) return;
+        var p = (profile ?? "web").Trim();
+        ProfileWebRadio.IsChecked = string.Equals(p, "web", StringComparison.OrdinalIgnoreCase);
+        ProfileTuiRadio.IsChecked = string.Equals(p, "tui", StringComparison.OrdinalIgnoreCase);
+        ProfileHeadlessRadio.IsChecked = string.Equals(p, "headless", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private string BuildArguments()
+    {
+        var profile = string.IsNullOrWhiteSpace(_config.Profile) ? "web" : _config.Profile.Trim();
+        var sb = new StringBuilder();
+        sb.Append('"').Append(_dshBin).Append("\" --profile ").Append(profile);
+        if (string.Equals(profile, "web", StringComparison.OrdinalIgnoreCase))
+        {
+            var port = int.TryParse(_config.Port, out var p) && p is >= 0 and <= 65535 ? p : 0;
+            sb.Append(" --no-open --port ").Append(port);
+        }
+        if (!string.IsNullOrWhiteSpace(_config.ExtraArgs))
+            sb.Append(' ').Append(_config.ExtraArgs.Trim());
+        return sb.ToString();
+    }
+
+    private void UpdateCommandPreview()
+    {
+        var env = $"DSH_HOME={_homeDir}";
+        CommandPreviewBox.Text = $"{env}{Environment.NewLine}cd \"{_workspaceDir}\"{Environment.NewLine}\"{_nodeExe}\" {BuildArguments()}";
+        var label = $"{_activeInstance.Name} · {_config.Profile} · Clean DSH";
+        LogInstanceLabel.Text = label;
+        LogPageInstanceLabel.Text = label;
+        if (LaunchSubText != null) LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
+    }
+
+    private void AppendLog(string text)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(() => AppendLog(text)));
+            return;
+        }
+        foreach (var raw in text.Replace("\r", "").Split('\n'))
+        {
+            var line = $"[{DateTime.Now:HH:mm:ss}] {raw}";
+            LogBox.AppendText(line + "\n");
+            LogPageBox.AppendText(line + "\n");
+        }
+        TrimLog(LogBox);
+        TrimLog(LogPageBox);
+        if (AutoScrollCheck.IsChecked == true) LogBox.ScrollToEnd();
+        if (AutoScrollPageCheck.IsChecked == true) LogPageBox.ScrollToEnd();
+    }
+
+    private static void TrimLog(TextBox box)
+    {
+        const int max = 250_000;
+        if (box.Text.Length > max)
+            box.Text = box.Text[^max..];
+    }
+
+    private void WriteLogFile(string channel, string line)
+    {
+        try
+        {
+            lock (_fileLock)
+                File.AppendAllText(_logFile, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{channel}] {line}{Environment.NewLine}", Encoding.UTF8);
+        }
+        catch { /* logging must never crash the launcher */ }
+    }
+
+    private bool IsRunning => (_proc != null && !_proc.HasExited) || (_adoptedProc != null && !_adoptedProc.HasExited);
+
+    private void UpdateUi()
+    {
+        var ownRunning = _proc != null && !_proc.HasExited;
+        var adoptedRunning = _adoptedProc != null && !_adoptedProc.HasExited;
+        var running = ownRunning || adoptedRunning;
+        var pid = ownRunning ? _proc!.Id : adoptedRunning ? _adoptedProc!.Id : 0;
+        var startedAt = ownRunning ? _startedAt : _adoptedStartedAt;
+
+        string url;
+        if (_webUrl != null) url = _webUrl;
+        else if (adoptedRunning && _adoptedPort > 0) url = $"127.0.0.1:{_adoptedPort}（插件重启，token 由插件打开）";
+        else if (adoptedRunning) url = "插件重启接管（端口未知）";
+        else url = "—";
+
+        SideStatusText.Text = running ? "运行中" : "已停止";
+        SideStatusText.Foreground = running ? SuccessBrush : MutedBrush;
+        SideStatusDot.Fill = running ? SuccessBrush : new SolidColorBrush(Color.FromRgb(0xA8, 0xB5, 0xC7));
+
+        StatusBadgeText.Text = running ? (adoptedRunning ? "运行中 · 接管" : "运行中") : "已停止";
+        StatusBadgeText.Foreground = running ? SuccessBrush : MutedBrush;
+        StatusBadge.Background = running ? RunningBg : StoppedBg;
+
+        StatusStateText.Text = running ? (adoptedRunning ? "运行中（插件重启接管）" : "运行中") : "已停止";
+        PidText.Text = running ? pid.ToString() : "—";
+        UptimeText.Text = running ? FormatUptime(DateTime.Now - startedAt) : "—";
+        UrlText.Text = url;
+
+        // PCL MyButton ColorType：运行中切换为 Red（#CE2111 边框文字 / 悬停 #FF4C4C / 背景 #80FBDDDD）
+        PclAnim.SetColorType(MainActionButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
+        LaunchMainText.Text = running ? "■  停止 DSH" : "▶  启动 DSH";
+        LaunchMainText.Foreground = new SolidColorBrush(running ? Color.FromRgb(0xCE, 0x21, 0x11) : Color.FromRgb(0x13, 0x70, 0xF3));
+        LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
+
+        PclAnim.SetColorType(HomeStartButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
+        HomeStartButton.Content = running ? "停止 DSH" : "启动 DSH";
+        HomeRestartButton.IsEnabled = running;
+        HomeOpenWebButton.IsEnabled = _webUrl != null;
+        RefreshInstanceListUi();
+    }
+
+    private static string FormatUptime(TimeSpan t)
+    {
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}时{t.Minutes:00}分{t.Seconds:00}秒" : $"{t.Minutes:00}分{t.Seconds:00}秒";
+    }
+
+    private void OnTick()
+    {
+        if (_proc != null && _proc.HasExited)
+        {
+            HandleOwnProcessExit(_proc);
+            return;
+        }
+        if (_adoptedProc != null)
+        {
+            if (_adoptedProc.HasExited)
+            {
+                _adoptedProc = null;
+                _adoptedPort = 0;
+                AppendLog("[退出] 接管的 DSH 进程已结束。");
+                UpdateUi();
+                TryAdoptExternalAsync(2, 400);
+                return;
+            }
+            UptimeText.Text = FormatUptime(DateTime.Now - _adoptedStartedAt);
+            return;
+        }
+        if (_proc != null)
+        {
+            UptimeText.Text = FormatUptime(DateTime.Now - _startedAt);
+            return;
+        }
+    }
+
+    private static string SafeExitCode(Process p)
+    {
+        try { return p.ExitCode.ToString(); } catch { return "未知"; }
+    }
+
+    // ---------- window chrome / navigation ----------
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        LoadSettingsToUi();
+        InitializeTerminal();
+        AppendLog($"[启动器] DSH Launcher NEO 2.0.0 · 干净实例版本 v{_dshVersion}");
+        AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
+        AppendLog($"[启动器] 日志文件: {_logFile}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.0.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
+        if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
+            StartDsh();
+        else
+            TryAdoptExternalAsync(1, 300);
+
+        _currentPage = PageHome;
+        AnimatePageIn(PageHome);
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ClickCount == 2) return;
+        if (e.LeftButton == MouseButtonState.Pressed && WindowState != WindowState.Maximized)
+        {
+            try { DragMove(); } catch { /* ignore drag interruption */ }
+        }
+    }
+
+    // ---------- PCL 同款无边框自定义缩放 ----------
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (RootClip != null && RootBorder != null)
+            RootClip.Rect = new Rect(0, 0, RootBorder.ActualWidth, RootBorder.ActualHeight);
+    }
+
+    private string? _resizeDir;
+    private Point _resizeStartPt;
+    private Rect _resizeStartBounds;
+
+    private void Resize_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not FrameworkElement fe) return;
+        _resizeDir = fe.Tag?.ToString();
+        _resizeStartPt = PointToScreen(e.GetPosition(this));
+        _resizeStartBounds = new Rect(Left, Top, Width, Height);
+        fe.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void Resize_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_resizeDir == null) return;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var cur = PointToScreen(e.GetPosition(this));
+        var dx = (cur.X - _resizeStartPt.X) / dpi.DpiScaleX;
+        var dy = (cur.Y - _resizeStartPt.Y) / dpi.DpiScaleY;
+
+        const double minW = 850, minH = 500;
+        var dir = _resizeDir;
+        var b = _resizeStartBounds;
+
+        if (dir.Contains('R'))
+        {
+            Width = Math.Max(minW, b.Width + dx);
+        }
+        else if (dir.Contains('L'))
+        {
+            var newW = Math.Max(minW, b.Width - dx);
+            Left = b.X + (b.Width - newW);
+            Width = newW;
+        }
+        if (dir.Contains('B'))
+        {
+            Height = Math.Max(minH, b.Height + dy);
+        }
+        else if (dir.Contains('T'))
+        {
+            var newH = Math.Max(minH, b.Height - dy);
+            Top = b.Y + (b.Height - newH);
+            Height = newH;
+        }
+    }
+
+    private void Resize_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        _resizeDir = null;
+        if (sender is FrameworkElement fe) fe.ReleaseMouseCapture();
+        e.Handled = true;
+    }
+
+    private void ToggleMaximize()
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
+
+    private void Min_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void Max_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        StopTerminalOnClose();
+        StopPluginOperationOnClose();
+        if (_config.StopOnClose && IsRunning)
+        {
+            try { StopDsh(); } catch { /* best effort on shutdown */ }
+        }
+        WriteLogFile("launcher", "DSH Launcher NEO closed");
+    }
+
+    // ===== PCL MyPageRight 页面切换动画：卡片依次淡入 + Y -16→-11→0（EaseOutBack）+ 横向 10→0 =====
+    private FrameworkElement? _currentPage;
+    private int _navGeneration;
+
+    private static IEnumerable<FrameworkElement> GetPageAnimChildren(FrameworkElement page)
+    {
+        FrameworkElement host = page is ScrollViewer sv && sv.Content is FrameworkElement c ? c : page;
+        if (host is Panel panel) return panel.Children.OfType<FrameworkElement>();
+        return Enumerable.Empty<FrameworkElement>();
+    }
+
+    private static TranslateTransform EnsureTranslate(FrameworkElement el)
+    {
+        if (el.RenderTransform is TranslateTransform tt && !tt.IsFrozen) return tt;
+        tt = new TranslateTransform(0, 0);
+        el.RenderTransform = tt;
+        return tt;
+    }
+
+    private void AnimatePageIn(FrameworkElement? page)
+    {
+        if (page == null) return;
+        var easeOut = PclAnim.EaseOutFluent();
+        var easeBack = PclAnim.EaseOutBack();
+        var delay = 0;
+        foreach (var c in GetPageAnimChildren(page).Where(k => k.Visibility == Visibility.Visible).Take(10).ToList())
+        {
+            c.Opacity = 0;
+            var tt = EnsureTranslate(c);
+            tt.X = 0;
+            tt.Y = -16;
+            var begin = TimeSpan.FromMilliseconds(delay);
+            c.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(100)) { BeginTime = begin, EasingFunction = easeOut });
+            // PCL MyPageRight：Y -16 →(+5/250ms) -11 →(+11/350ms EaseOutBack) 0，总时长 600ms
+            var move = new DoubleAnimationUsingKeyFrames { BeginTime = begin };
+            move.KeyFrames.Add(new LinearDoubleKeyFrame(-16, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+            move.KeyFrames.Add(new EasingDoubleKeyFrame(-11, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(250)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
+            move.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(600)), easeBack));
+            tt.BeginAnimation(TranslateTransform.YProperty, move);
+            delay += 25;
+        }
+        if (page is ScrollViewer { Content: FrameworkElement host })
+        {
+            var ht = EnsureTranslate(host);
+            ht.X = 10;
+            ht.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(350)) { EasingFunction = easeOut });
+        }
+    }
+
+    private void AnimatePageOut(FrameworkElement page, Action onDone)
+    {
+        var kids = GetPageAnimChildren(page).Where(k => k.Visibility == Visibility.Visible).Take(10).ToList();
+        var delay = 0;
+        foreach (var c in kids)
+        {
+            var tt = EnsureTranslate(c);
+            var begin = TimeSpan.FromMilliseconds(delay);
+            c.BeginAnimation(OpacityProperty, new DoubleAnimation(c.Opacity, 0, TimeSpan.FromMilliseconds(70)) { BeginTime = begin });
+            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(tt.Y, -6, TimeSpan.FromMilliseconds(70)) { BeginTime = begin });
+            delay += 15;
+        }
+        var total = kids.Count == 0 ? 1 : delay + 70;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(1, total)) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            onDone();
+        };
+        timer.Start();
+    }
+
+    private void SwitchPage(string tag, FrameworkElement shown)
+    {
+        PageHome.Visibility = shown == PageHome ? Visibility.Visible : Visibility.Collapsed;
+        PageInstance.Visibility = shown == PageInstance ? Visibility.Visible : Visibility.Collapsed;
+        PageDownload.Visibility = shown == PageDownload ? Visibility.Visible : Visibility.Collapsed;
+        PageLogs.Visibility = shown == PageLogs ? Visibility.Visible : Visibility.Collapsed;
+        PageTerminal.Visibility = shown == PageTerminal ? Visibility.Visible : Visibility.Collapsed;
+        PagePlugins.Visibility = shown == PagePlugins ? Visibility.Visible : Visibility.Collapsed;
+        PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
+        PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;
+        AnimatePageIn(shown);
+        if (tag == "plugins") OnPluginsTabActivated();
+        if (tag == "download") OnDownloadTabActivated();
+    }
+
+    private void Nav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || PageHome == null) return;
+        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "home";
+        FrameworkElement? shown = tag switch
+        {
+            "instance" => PageInstance,
+            "download" => PageDownload,
+            "logs" => PageLogs,
+            "terminal" => PageTerminal,
+            "plugins" => PagePlugins,
+            "settings" => PageSettings,
+            "tools" => PageTools,
+            _ => PageHome,
+        };
+        if (shown == null || ReferenceEquals(shown, _currentPage)) return;
+
+        var old = _currentPage;
+        _currentPage = shown;
+        var gen = ++_navGeneration;
+        if (old != null && old.Visibility == Visibility.Visible)
+        {
+            AnimatePageOut(old, () =>
+            {
+                if (gen != _navGeneration) return;
+                SwitchPage(tag, shown);
+            });
+        }
+        else
+        {
+            SwitchPage(tag, shown);
+        }
+    }
+}

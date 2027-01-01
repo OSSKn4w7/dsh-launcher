@@ -1,0 +1,39 @@
+# ===== 运行时数据与本地实例（绝不入库）=====
+/app/
+/home/
+/workspace/
+/instances/
+/versions/
+
+# ===== 本机配置 / 注册表 / 缓存 / 日志 / 构建产物 =====
+/launcher/config.json
+/launcher/instances.json
+/launcher/logs/
+/launcher/cache/
+/launcher/publish/
+/launcher/src/**/bin/
+/launcher/src/**/obj/
+*.exe
+*.exe.old
+*.dll
+*.pdb
+*.user
+
+# ===== 个人文档与本地记录（仅保留在本地，不随仓库发布）=====
+/交接文档.md
+/开发记录.md
+/使用说明.txt
+/RECOVERY-CT.md
+
+# ===== 编辑器 / 系统临时文件 =====
+.vs/
+.idea/
+.vscode/
+*.swp
+*.suo
+*.log
+*.lnk
+*.pyc
+__pycache__/
+Thumbs.db
+.DS_Store
