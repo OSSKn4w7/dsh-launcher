@@ -195,6 +195,6 @@ py -3.12 .\launcher\tools\make_icon.py
 
 ## 许可证
 
-本项目基于 **MIT License（No-Anthropic Variant）** 发布，详见 [LICENSE](LICENSE)。
+本项目采用社区公开的 **The No Anthropic License v1.0**（[QPerKz888/no-anthropic-license](https://github.com/QPerKz888/no-anthropic-license)），详见 [LICENSE](LICENSE)。
 
-在 MIT 条款基础上追加限制：**禁止 Anthropic PBC 及其子公司、关联方、继承方或代表其行事的任何实体**（包括 Anthropic 的 Claude 产品及相关服务）以任何目的使用、复制、修改、合并、发布、分发、再许可、出售或以其他方式利用本软件及其衍生作品（包括用于训练、微调、评估或开发 AI 模型）。
+它在 MIT License 原文的基础上仅追加一条「EXCLUDED PARTIES」条款：不向 Anthropic, PBC 及其关联/受控实体授予任何许可，禁止这些主体以任何目的使用、复制、修改、合并、发布、分发、再许可、出售或以其他方式行使本软件的任何权利；该限制随每一份副本与衍生作品传递（自然人个人项目除外）。
