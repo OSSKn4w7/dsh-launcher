@@ -14,6 +14,7 @@
 - **PCL2 风格界面与动效**：蓝底圆角窗口、左侧实例栏、主色描边按钮、胶囊导航、页面卡片错峰淡入、按钮悬停渐变与按下回弹等（详见下方“界面与致谢”）。
 - **启动控制**：启动 / 停止（结束整棵进程树）/ 重启、实时日志、自动打开带 token 的本地网页界面。
 - **首次初始化与自动安装**：EXE 所在目录为空或选择「保留现有文件」后，自动创建目录骨架与默认配置；若缺少 `app\`，自动 `npm install` 最新版 dsh（直连失败时自动尝试本机代理 `127.0.0.1:7897`），完成后即可启动。
+- **首次启动桌面快捷方式询问**：首次运行检查桌面是否存在 `DSH Launcher.lnk`；若不存在，会在启动器窗口内以 PCL 风格遮罩卡片弹窗询问是否创建，创建 / 跳过只询问一次（记录在 `config.json` 的 `ShortcutPromptShown`），之后不再打扰。
 - **隔离终端**：每条命令自动设置当前实例的 `DSH_HOME`，将干净版 dsh 的 `node_modules\.bin` 置于 PATH 最前，支持 `cd / pwd / clear / help` 与命令历史。
 - **插件管理**：已安装插件列表、检查更新、安装 / 卸载 / 更新；内置插件市场目录（搜索与排序）；支持代理配置。
 - **外部进程接管**：当插件重启 web 进程后，自动接管新的 `dsh` 进程，停止 / 重启仍然可用。
@@ -127,7 +128,7 @@ npm install --prefix ".\app" "@deepseek-ai/dsh@0.4.0-rc.2" --prefer-online --no-
 ```
 
 - `Profile` / `Port` / `ExtraArgs` / `AutoOpen` 属于当前实例（保存在 `launcher\instances.json`）。
-- `Proxy`（可选下载代理，如 `http://127.0.0.1:7897`）与 `StopOnClose` 为全局设置。
+- `Proxy`（可选下载代理，如 `http://127.0.0.1:7897`）与 `StopOnClose` 为全局设置；`ShortcutPromptShown` 记录首次桌面快捷方式询问是否已经弹过。
 - `Port=0` 表示由系统自动分配空闲端口；修改后重启 dsh 生效。
 
 `launcher\instances.example.json` 展示实例注册表结构；每个实例包含 `Id / Name / Dir / Profile / Port / ExtraArgs / AutoOpen / Favorite / CreatedAt / VersionDir`。`VersionDir` 为 `app` 或 `versions\<版本>`。

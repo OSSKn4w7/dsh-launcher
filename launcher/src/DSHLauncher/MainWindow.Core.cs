@@ -22,6 +22,7 @@ public partial class MainWindow : Window
         public string Proxy { get; set; } = "";
         public bool AutoOpen { get; set; } = true;
         public bool StopOnClose { get; set; } = true;
+        public bool ShortcutPromptShown { get; set; } = false;
     }
 
     private readonly string _rootDir;
@@ -138,6 +139,7 @@ public partial class MainWindow : Window
                     _config.Proxy = loaded.Proxy ?? "";
                     _config.AutoOpen = loaded.AutoOpen;
                     _config.StopOnClose = loaded.StopOnClose;
+                    _config.ShortcutPromptShown = loaded.ShortcutPromptShown;
                 }
             }
         }
@@ -394,6 +396,8 @@ public partial class MainWindow : Window
 
         _currentPage = PageHome;
         AnimatePageIn(PageHome);
+
+        CheckDesktopShortcutPrompt();
     }
 
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

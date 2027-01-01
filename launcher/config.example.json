@@ -4,5 +4,6 @@
   "ExtraArgs": "",
   "Proxy": "",
   "AutoOpen": true,
-  "StopOnClose": true
+  "StopOnClose": true,
+  "ShortcutPromptShown": false
 }

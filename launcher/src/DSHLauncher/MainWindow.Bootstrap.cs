@@ -293,7 +293,7 @@ public partial class MainWindow
         if (!File.Exists(cfg))
         {
             File.WriteAllText(cfg,
-                "{\n  \"Profile\": \"web\",\n  \"Port\": \"0\",\n  \"ExtraArgs\": \"\",\n  \"Proxy\": \"\",\n  \"AutoOpen\": true,\n  \"StopOnClose\": true\n}\n",
+                "{\n  \"Profile\": \"web\",\n  \"Port\": \"0\",\n  \"ExtraArgs\": \"\",\n  \"Proxy\": \"\",\n  \"AutoOpen\": true,\n  \"StopOnClose\": true,\n  \"ShortcutPromptShown\": false\n}\n",
                 new UTF8Encoding(false));
         }
     }

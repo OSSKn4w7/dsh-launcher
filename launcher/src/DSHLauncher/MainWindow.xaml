@@ -917,6 +917,23 @@
 
                 </Grid>
             </Grid>
+
+                <!-- PCL 风格应用内模态弹窗（遮罩 + 白色圆角卡片，不是独立窗口） -->
+                <Grid x:Name="ModalOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#66000000" Panel.ZIndex="100">
+                    <Border x:Name="ModalCard" Width="430" Background="White" CornerRadius="12" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Border.RenderTransform>
+                            <ScaleTransform x:Name="ModalCardScale" ScaleX="1" ScaleY="1"/>
+                        </Border.RenderTransform>
+                        <StackPanel>
+                            <TextBlock x:Name="ModalTitle" Text="提示" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                            <TextBlock x:Name="ModalMessage" Text="" FontSize="13" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" LineHeight="21" Margin="0,10,0,0"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                                <Button x:Name="ModalSecondaryButton" Content="取消" Style="{StaticResource SecondaryButton}" MinWidth="76" Click="ModalSecondary_Click" Visibility="Collapsed"/>
+                                <Button x:Name="ModalPrimaryButton" Content="确定" Style="{StaticResource PrimaryButton}" MinWidth="76" Margin="8,0,0,0" Click="ModalPrimary_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
         </Border>
 
