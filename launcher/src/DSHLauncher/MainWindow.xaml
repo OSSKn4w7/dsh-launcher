@@ -896,6 +896,15 @@
                                 </Border>
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                     <StackPanel>
+                                        <TextBlock Text="预设提示词" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                                        <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="20"
+                                                   Text="为所有已安装的 DSH（内置 app 与 versions\*）中默认且包含工具的预设（如 standard / cordis / ptc / minimal / chat）的 persona 提示词追加一段「操作约定」。重复执行不会重复追加；首次修改前会生成 .launcher.bak 备份。注入后需重启 DSH 使新会话生效。"/>
+                                        <Button Content="为全部已安装 DSH 的预设注入操作约定" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="InjectPresetPrompts_Click"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                    <StackPanel>
                                         <TextBlock Text="版本与自检" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                             <Button Content="检查干净版 DSH 版本" Style="{StaticResource PrimaryButton}" Click="CheckVersion_Click"/>
