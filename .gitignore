@@ -8,6 +8,7 @@
 # ===== 本机配置 / 注册表 / 缓存 / 日志 / 构建产物 =====
 /launcher/config.json
 /launcher/instances.json
+/launcher/running-*.json
 /launcher/logs/
 /launcher/cache/
 /launcher/publish/
