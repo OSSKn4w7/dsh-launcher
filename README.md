@@ -6,11 +6,14 @@
 
 ## 功能特性
 
+- **单 EXE 任意目录模式**：只需把 `DSH Launcher.exe` 放进一个空文件夹双击运行，启动器以 **EXE 所在目录**为根目录并自动初始化 `home / workspace / versions / app / launcher`；首次运行若缺少 dsh，会自动通过 npm 安装 `@deepseek-ai/dsh@latest` 到 `app\`。
+- **目录安全检查**：若目录非空，会先询问「保留现有文件并继续初始化 / 删除现有文件后初始化（需二次确认）/ 不使用此目录（打开文件夹后退出）」；驱动器根目录（如 `C:\`）、Windows / Program Files / 用户主目录 / 桌面 / 文档 / 下载等受保护目录会被直接拒绝，避免误删或污染系统。
 - **多实例管理**：每个实例拥有独立的 `home`（`DSH_HOME`）、`workspace`、profile、端口、额外参数与绑定版本，互不干扰。
 - **PCL 式下载页新建实例**：从 npm registry 获取 `@deepseek-ai/dsh` 全部版本（最新版本 / 正式版 / 预览版 / 已安装），点击任意版本即安装（如需要）并创建绑定该版本的新实例。
 - **版本隔离**：实例可绑定内置 `app\` 目录或 `versions\<版本>\` 下任意已安装版本；也支持在实例页输入版本号通过 npm 安装指定版本（如 `0.4.0-rc.2`、`latest`）。
 - **PCL2 风格界面与动效**：蓝底圆角窗口、左侧实例栏、主色描边按钮、胶囊导航、页面卡片错峰淡入、按钮悬停渐变与按下回弹等（详见下方“界面与致谢”）。
 - **启动控制**：启动 / 停止（结束整棵进程树）/ 重启、实时日志、自动打开带 token 的本地网页界面。
+- **首次初始化与自动安装**：EXE 所在目录为空或选择「保留现有文件」后，自动创建目录骨架与默认配置；若缺少 `app\`，自动 `npm install` 最新版 dsh（直连失败时自动尝试本机代理 `127.0.0.1:7897`），完成后即可启动。
 - **隔离终端**：每条命令自动设置当前实例的 `DSH_HOME`，将干净版 dsh 的 `node_modules\.bin` 置于 PATH 最前，支持 `cd / pwd / clear / help` 与命令历史。
 - **插件管理**：已安装插件列表、检查更新、安装 / 卸载 / 更新；内置插件市场目录（搜索与排序）；支持代理配置。
 - **外部进程接管**：当插件重启 web 进程后，自动接管新的 `dsh` 进程，停止 / 重启仍然可用。
@@ -67,30 +70,40 @@ launcher\publish\    发布产物
 - [Node.js](https://nodejs.org/)（运行 dsh 与 npm 安装插件 / 版本）
 - Python 3.12 + Pillow + NumPy（仅重新生成图标时需要）
 
-## 快速开始
+## 快速开始（使用者）
 
-### 1. 克隆并安装 dsh
+1. 在任意位置新建一个空文件夹（例如 `D:\DSH-Clean`），把 `DSH Launcher.exe` 复制进去。
+2. 确保系统已安装 [Node.js](https://nodejs.org/)（需要其中的 `node` 与 `npm`）。
+3. 双击 `DSH Launcher.exe`：
+   - 目录为空 → 自动初始化 `home\`、`workspace\`、`versions\`、`launcher\`，并自动安装 `@deepseek-ai/dsh@latest` 到 `app\`（首次安装需要联网，约 100MB，视网络约 1–2 分钟，可在日志页查看进度）；
+   - 目录中除 EXE 外还有其它文件 → 弹出确认窗口，选择保留并初始化、删除后初始化（删除前会再次确认），或打开文件夹后退出；
+   - 放在 `C:\` 等驱动器根目录或 Windows / Program Files / 桌面 / 文档 / 下载 / 用户主目录下 → 会被拒绝并提示更换空文件夹。
+4. 初始化完成后点击左下角「启动 DSH」即可使用。
 
-```powershell
-git clone <仓库地址> D:\DSH-Clean
-cd D:\DSH-Clean
+> 注意：不要把 EXE 直接放到 `C:\` 根目录或系统目录；也不要放在桌面/文档里，推荐单独新建一个空文件夹。
 
-# 安装一份干净的 dsh 到 app\（首次使用必需；版本可按需替换）
-npm install --prefix ".\app" "@deepseek-ai/dsh@0.4.0-rc.2" --prefer-online --no-audit --no-fund
-```
-
-启动器通过“从自身所在目录向上查找 `app\node_modules\@deepseek-ai\dsh`”定位项目根目录，因此仓库可以放在任意路径。
-
-### 2. 构建启动器
+## 开发者构建
 
 ```powershell
+git clone <仓库地址> <项目目录>
+cd <项目目录>
+
+# 构建启动器（.NET 8 单文件自包含发布）
 dotnet publish ".\launcher\src\DSHLauncher\DSHLauncher.csproj" -c Release -r win-x64 --self-contained true `
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
   -o ".\launcher\publish" -v q
 Copy-Item ".\launcher\publish\DSH Launcher.exe" ".\DSH Launcher.exe" -Force
 ```
 
-### 3. 使用
+运行时依赖（仅开发/本地调试需要，发布后的单个 EXE 会在首次启动时自动初始化）：
+
+```powershell
+npm install --prefix ".\app" "@deepseek-ai/dsh@0.4.0-rc.2" --prefer-online --no-audit --no-fund
+```
+
+启动器始终以 **EXE 所在目录**为根目录，不再向上查找；发布产物复制到任意目录后行为一致。
+
+## 使用说明
 
 - 双击 `DSH Launcher.exe`；左侧大按钮启动 / 停止当前实例。
 - **实例**页：查看 / 切换 / 重命名 / 收藏 / 删除实例，查看或设置当前实例的 dsh 版本。

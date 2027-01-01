@@ -300,7 +300,7 @@ public partial class MainWindow
         return "npm.cmd";
     }
 
-    private async Task<(int ExitCode, string Output)> RunNpmInstallAsync(string prefixDir, string versionSpec)
+    private async Task<(int ExitCode, string Output)> RunNpmInstallAsync(string prefixDir, string versionSpec, string? proxyOverride = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -322,7 +322,7 @@ public partial class MainWindow
         psi.ArgumentList.Add("--no-fund");
         psi.Environment["NODE_OPTIONS"] = "";
         psi.Environment.Remove("NODE_PATH");
-        var proxy = _config.Proxy;
+        var proxy = proxyOverride ?? _config.Proxy;
         if (!string.IsNullOrWhiteSpace(proxy))
         {
             psi.Environment["HTTP_PROXY"] = proxy.Trim();

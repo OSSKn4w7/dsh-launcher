@@ -50,6 +50,8 @@ public partial class MainWindow : Window
     private bool _autoOpened;
     private bool _busy;
     private bool _loading;
+    private bool _initializedOk = true;
+    private bool _bootstrapping;
     private string _dshVersion = "0.4.0-rc.2";
 
     private static readonly Regex UrlRegex = new(@"https?://[^\s""'<>]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
@@ -76,26 +78,32 @@ public partial class MainWindow : Window
         _workspaceDir = Path.Combine(_rootDir, "workspace");
         _dshBin = Path.Combine(_appDir, "node_modules", "@deepseek-ai", "dsh", "lib", "bin.js");
         _nodeExe = ResolveNode();
-        Directory.CreateDirectory(_logsDir);
-        _logFile = Path.Combine(_logsDir, $"launcher_{DateTime.Now:yyyyMMdd_HHmmss}.log");
 
-        LoadConfig();
-        LoadRegistry();
-        ApplyActiveInstancePaths();
-        ApplyActiveVersion();
-        _timer.Tick += (_, _) => OnTick();
-        _timer.Start();
+        // 单 EXE 模式：始终以 EXE 所在目录作为根目录；首次运行前先确认目录状态
+        _initializedOk = PrepareRootDirectory();
+        if (_initializedOk)
+        {
+            Directory.CreateDirectory(_logsDir);
+            _logFile = Path.Combine(_logsDir, $"launcher_{DateTime.Now:yyyyMMdd_HHmmss}.log");
+            LoadConfig();
+            LoadRegistry();
+            ApplyActiveInstancePaths();
+            ApplyActiveVersion();
+            _timer.Tick += (_, _) => OnTick();
+            _timer.Start();
+        }
+        else
+        {
+            _logFile = "";
+        }
     }
 
     private static string ResolveRootDir()
     {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar));
-        for (var i = 0; i < 4 && dir != null; i++, dir = dir.Parent)
-        {
-            if (Directory.Exists(Path.Combine(dir.FullName, "app", "node_modules", "@deepseek-ai", "dsh")))
-                return dir.FullName;
-        }
-        return AppContext.BaseDirectory;
+        var exe = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(exe))
+            return Path.GetDirectoryName(Path.GetFullPath(exe))!;
+        return Path.GetDirectoryName(Path.GetFullPath(AppContext.BaseDirectory)) ?? AppContext.BaseDirectory;
     }
 
     private static string ResolveNode()
@@ -366,16 +374,23 @@ public partial class MainWindow : Window
     // ---------- window chrome / navigation ----------
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        if (!_initializedOk)
+        {
+            Close();
+            return;
+        }
         LoadSettingsToUi();
         InitializeTerminal();
+        if (!File.Exists(_dshBin))
+            _ = BootstrapDshAsync();
         AppendLog($"[启动器] DSH Launcher NEO 2.0.0 · 干净实例版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
         WriteLogFile("launcher", $"DSH Launcher NEO 2.0.0 started, clean dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
-        else
-            TryAdoptExternalAsync(1, 300);
+        // 单 EXE 任意目录模式：启动时不再自动接管机器上其它目录的 DSH 进程，
+        // 仅在「本启动器启动的进程退出」后才检测插件重启接管（HandleOwnProcessExit）。
 
         _currentPage = PageHome;
         AnimatePageIn(PageHome);
