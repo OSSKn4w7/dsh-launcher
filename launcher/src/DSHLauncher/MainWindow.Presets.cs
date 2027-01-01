@@ -123,9 +123,95 @@ export function apply(ctx) {
 }
 """;
 
+    private bool _contractAutoInstalling;
+
+    /// <summary>当前实例的 profile 是否已安装本启动器内置的操作约定插件，且内容与内嵌版本一致。</summary>
+    private bool IsContractPluginCurrent()
+    {
+        try
+        {
+            var pkgPath = Path.Combine(ActiveProfileDir, "package.json");
+            if (!File.Exists(pkgPath)) return false;
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(pkgPath, Encoding.UTF8));
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("dependencies", out var deps) || deps.ValueKind != System.Text.Json.JsonValueKind.Object ||
+                !deps.TryGetProperty(ContractPluginName, out _))
+                return false;
+
+            var installedPkg = Path.Combine(ActiveProfileDir, "node_modules", ContractPluginName, "package.json");
+            var installedIndex = Path.Combine(ActiveProfileDir, "node_modules", ContractPluginName, "lib", "index.js");
+            if (!File.Exists(installedPkg) || !File.Exists(installedIndex)) return false;
+
+            using var pdoc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(installedPkg, Encoding.UTF8));
+            if (!pdoc.RootElement.TryGetProperty("version", out var v) || v.GetString() != ContractPluginVersion) return false;
+
+            var actual = File.ReadAllText(installedIndex, Encoding.UTF8).Replace("\r\n", "\n");
+            var expected = ContractPluginIndexJs.Replace("\r\n", "\n");
+            if (!string.Equals(actual.TrimEnd('\n'), expected.TrimEnd('\n'), StringComparison.Ordinal)) return false;
+
+            // 确认 bundle 列表中包含插件（缺失时通过重新安装补齐）
+            if (root.TryGetProperty("dsh", out var dsh) && dsh.TryGetProperty("profile", out var profile) &&
+                profile.TryGetProperty("bundles", out var bundles) && bundles.ValueKind == System.Text.Json.JsonValueKind.Array)
+            {
+                var hasBundle = false;
+                foreach (var item in bundles.EnumerateArray())
+                {
+                    if (item.ValueKind == System.Text.Json.JsonValueKind.String && item.GetString() == ContractPluginName)
+                    {
+                        hasBundle = true;
+                        break;
+                    }
+                }
+                return hasBundle;
+            }
+            return false;
+        }
+        catch { return false; }
+    }
+
+    /// <summary>
+    /// 启动、切换实例或新建实例后自动安装/更新内置操作约定插件；已是最新时静默跳过。
+    /// 用户无需在工具页手动点击安装。
+    /// </summary>
+    private async Task EnsureContractPluginInstalledAsync()
+    {
+        if (_contractAutoInstalling) return;
+        if (!string.IsNullOrWhiteSpace(_dshBin) && File.Exists(_dshBin) && IsContractPluginCurrent()) return;
+        if (string.IsNullOrWhiteSpace(_dshBin) || !File.Exists(_dshBin)) return;
+        if (_pluginBusy) return;
+
+        _contractAutoInstalling = true;
+        try
+        {
+            AppendLog("[操作约定插件] 当前实例未安装或需要更新插件，正在自动安装 ...");
+            var report = await InstallContractPluginAsync();
+            foreach (var line in report.Replace("\r", "").Split('\n'))
+            {
+                if (line.Trim().Length > 0) WriteLogFile("preset", line.TrimEnd());
+            }
+            if (report.Contains("[完成]", StringComparison.Ordinal))
+            {
+                AppendLog("[操作约定插件] 已自动安装/更新到当前实例；重启 DSH 后新会话生效。");
+                ToolsResultText.Text = report;
+            }
+            else
+            {
+                AppendLog("[操作约定插件] 自动安装未完成，可在「工具」页点击重新安装查看详情。");
+            }
+        }
+        catch (Exception ex)
+        {
+            AppendLog("[操作约定插件] 自动安装失败: " + ex.Message);
+        }
+        finally
+        {
+            _contractAutoInstalling = false;
+        }
+    }
+
     private async void InstallContractPlugin_Click(object sender, RoutedEventArgs e)
     {
-        if (_pluginBusy)
+        if (_pluginBusy || _contractAutoInstalling)
         {
             ToolsResultText.Text = "当前已有插件操作正在运行，请等待完成后再试。";
             return;

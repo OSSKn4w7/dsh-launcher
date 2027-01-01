@@ -324,6 +324,7 @@ public partial class MainWindow
                 UpdateCommandPreview();
                 AppendLog($"[初始化] @deepseek-ai/dsh {_dshVersion} 安装完成，可以点击「启动 DSH」。");
                 WriteLogFile("bootstrap", $"dsh {_dshVersion} installed");
+                _ = EnsureContractPluginInstalledAsync();
             }
             else
             {

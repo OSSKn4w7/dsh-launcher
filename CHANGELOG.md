@@ -2,6 +2,18 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.4.0 — 2027-01-01
+
+[Release v2.4.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.4.0)
+
+- 内置操作约定插件 `dsh-operating-contract` 改为**自动安装/更新**：启动器启动、切换实例、新建实例（以及首次自动安装 dsh 完成）时自动检查当前实例 profile，缺失或内容有变化时自动安装，已是最新时静默跳过，无需在工具页手动点击。
+- 工具页按钮保留为手动「重新安装/更新操作约定插件」，并在卡片文案中说明插件会自动安装。
+- 自动安装期间会阻止切换/新建实例及其他插件操作，避免操作并发冲突。
+- `README.md`、`使用说明.txt` 已说明自动安装行为。
+- 版本号 2.4.0。
+
+**附件**：`DSH-Launcher.exe` — 71,853,867 字节，SHA-256 `A48597B448795A9787611129B41152B20E8DCCD3DC2D4FCC996FEADA9E7C8DF5`
+
 ## v2.3.0 — 2027-01-01
 
 [Release v2.3.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.3.0)

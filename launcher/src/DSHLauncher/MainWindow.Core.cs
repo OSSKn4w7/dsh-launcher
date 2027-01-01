@@ -390,14 +390,17 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.3.0 · DSH 版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 2.4.0 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前实例: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.3.0 started, dsh v{_dshVersion}, instance={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.4.0 started, dsh v{_dshVersion}, instance={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else
             OnStartupAdopt(); // 恢复/接管本目录下仍在运行的 DSH（只匹配本根目录，不碰其它目录）
+
+        // 启动时自动安装/更新内置操作约定插件（已安装且内容一致时静默跳过）
+        _ = EnsureContractPluginInstalledAsync();
 
         _currentPage = PageHome;
         AnimatePageIn(PageHome);

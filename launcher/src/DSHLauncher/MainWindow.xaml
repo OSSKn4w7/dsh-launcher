@@ -892,10 +892,10 @@
                                 </Border>
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="操作约定插件（上下文注入）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                                        <TextBlock Text="操作约定插件（上下文注入，自动安装）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="20"
-                                                   Text="以 DSH 插件 dsh-operating-contract 的形式为当前实例安装「操作约定 v2」：每个会话的第一轮自动注入上下文（聊天中显示为「上下文注入 · operating-contract」），不再修改 app\ 或 versions\ 下的任何预设文件。安装/更新后需重启当前实例 DSH 使新会话生效。"/>
-                                        <Button Content="安装/更新操作约定插件到当前实例" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="InstallContractPlugin_Click"/>
+                                                   Text="启动器会在启动、切换实例或新建实例时，自动将内置插件 dsh-operating-contract 安装或更新到当前实例的 profile，无需在此手动点击。插件在每个会话第一轮自动注入上下文（聊天中显示为「上下文注入 · operating-contract」），不修改任何预设文件。安装或更新后需重启当前实例 DSH 使新会话生效；下方按钮仅用于手动重新安装或更新。"/>
+                                        <Button Content="重新安装/更新操作约定插件" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="InstallContractPlugin_Click"/>
                                     </StackPanel>
                                 </Border>
 
@@ -913,7 +913,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.3.0 · 多实例管理（每个实例拥有独立的 DSH_HOME、工作区与绑定版本）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前实例绑定版本中的 bin.js，以该实例的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.4.0 · 多实例管理（每个实例拥有独立的 DSH_HOME、工作区与绑定版本）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前实例绑定版本中的 bin.js，以该实例的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

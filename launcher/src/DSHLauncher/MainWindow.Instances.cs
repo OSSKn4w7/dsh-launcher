@@ -190,7 +190,7 @@ public partial class MainWindow
             RefreshInstanceListUi();
             return;
         }
-        if (_pluginBusy || (_termProc != null && !_termProc.HasExited))
+        if (_pluginBusy || _contractAutoInstalling || (_termProc != null && !_termProc.HasExited))
         {
             AppendLog("[实例] 有插件操作或终端命令正在运行，请等待完成后再切换实例。");
             RefreshInstanceListUi();
@@ -213,6 +213,7 @@ public partial class MainWindow
         LoadSettingsToUi();
         if (announce)
             AppendLog($"[实例] 已从「{oldName}」切换到「{entry.Name}」(DSH_HOME={_homeDir})");
+        _ = EnsureContractPluginInstalledAsync();
     }
 
     /// <summary>PCL 下载页点击版本后调用：按指定 dsh 版本目录创建新实例并切换过去。</summary>
@@ -221,6 +222,11 @@ public partial class MainWindow
         if (IsRunning)
         {
             AppendLog("[实例] 当前有实例正在运行，请先停止后再创建并切换。");
+            return;
+        }
+        if (_pluginBusy || _contractAutoInstalling)
+        {
+            AppendLog("[实例] 当前有插件操作正在进行，请稍后再创建实例。");
             return;
         }
 

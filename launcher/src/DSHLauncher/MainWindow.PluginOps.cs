@@ -21,7 +21,7 @@ public partial class MainWindow
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.3.0");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.4.0");
         return c;
     }
 
@@ -147,7 +147,7 @@ public partial class MainWindow
 
     private async Task<bool> ExecutePluginOperationAsync(string verb, string rawSpec, string displayName)
     {
-        if (_pluginBusy)
+        if (_pluginBusy || _contractAutoInstalling)
         {
             AppendPluginLog("[提示] 当前已有插件操作正在运行，请等待完成。");
             return false;
