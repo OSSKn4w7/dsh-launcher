@@ -587,7 +587,6 @@ public partial class MainWindow : Window
         PageHome.Visibility = shown == PageHome ? Visibility.Visible : Visibility.Collapsed;
         PageInstance.Visibility = shown == PageInstance ? Visibility.Visible : Visibility.Collapsed;
         PageDownload.Visibility = shown == PageDownload ? Visibility.Visible : Visibility.Collapsed;
-        PagePlugins.Visibility = shown == PagePlugins ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
         PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;
         if (PageVersionSettings != null) PageVersionSettings.Visibility = shown == PageVersionSettings ? Visibility.Visible : Visibility.Collapsed;

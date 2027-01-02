@@ -315,7 +315,7 @@
                             </Grid>
                         </Grid>
 
-                        <!-- ===== PAGE: VERSION SETTINGS (PCL 风格版本设置) ===== -->
+                                                <!-- ===== PAGE: VERSION SETTINGS (PCL 风格版本设置 · 概览/设置/修改/Mod 管理/导出) ===== -->
                         <Grid x:Name="PageVersionSettings" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200"/>
@@ -325,246 +325,185 @@
                                 <StackPanel Margin="0,18,0,0">
                                     <RadioButton x:Name="VSOverviewRadio" Content="概览" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="overview" IsChecked="True" Checked="VersionSettingsNav_Checked"/>
                                     <RadioButton x:Name="VSSettingsRadio" Content="设置" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="settings" Checked="VersionSettingsNav_Checked"/>
-                                    <RadioButton x:Name="VSPathsRadio" Content="路径" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="paths" Checked="VersionSettingsNav_Checked"/>
-                                    <RadioButton x:Name="VSAdvancedRadio" Content="高级" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="advanced" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSModifyRadio" Content="修改" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="modify" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSModRadio" Content="Mod 管理" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="mod" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSExportRadio" Content="导出" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="export" Checked="VersionSettingsNav_Checked"/>
                                 </StackPanel>
                             </Border>
-                            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0">
-                                <StackPanel Margin="20,20,20,20">
-                                    <StackPanel x:Name="VSOverviewPanel">
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="56"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource ColorBrush4}" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock x:Name="SelectedInstancePathText" Text="—" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                            <Grid Grid.Column="1" Background="{DynamicResource ColorBrushPageBg}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                    <StackPanel Margin="20,20,20,20">
+                                        <StackPanel x:Name="VSOverviewPanel">
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="62"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="48" Height="48" CornerRadius="10" Background="{DynamicResource ColorBrush4}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                                                        <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <TextBlock x:Name="SelectedInstanceDescText" Text="暂无描述" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                        <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: — · Profile: web" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                                        <TextBlock x:Name="SelectedInstancePathText" Text="—" FontSize="11.5" Foreground="{DynamicResource ColorBrushGray3}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="快捷方式" Style="{StaticResource PclSectionTitle}"/>
+                                                    <WrapPanel Margin="0,14,0,0">
+                                                        <Button Content="版本文件夹" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenInstanceDir_Click"/>
+                                                        <Button Content="DSH_HOME" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenHome_Click"/>
+                                                        <Button Content="工作区" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenWorkspace_Click"/>
+                                                        <Button Content="日志目录" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenLogs_Click"/>
+                                                        <Button Content="临时文件" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenTemp_Click"/>
+                                                        <Button Content="文件目录" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenFiles_Click"/>
+                                                    </WrapPanel>
                                                 </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <TextBlock Text="个性化" Style="{StaticResource PclSectionTitle}"/>
-                                                <Grid Margin="0,12,0,0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="80"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="Auto"/>
-                                                        <RowDefinition Height="Auto"/>
-                                                    </Grid.RowDefinitions>
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="图标" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,10"/>
-                                                    <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource PclCombo}" Margin="0,0,0,10" IsEnabled="False"><ComboBoxItem Content="自动" IsSelected="True"/></ComboBox>
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="分类" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
-                                                    <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource PclCombo}" IsEnabled="False"><ComboBoxItem Content="自动" IsSelected="True"/></ComboBox>
-                                                </Grid>
-                                                <WrapPanel Margin="0,14,0,0">
-                                                    <Button Content="修改版本名" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="RenameVersionFromSettings_Click"/>
-                                                    <Button x:Name="FavoriteInstanceButton" Content="☆ 收藏" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Padding="16,6" Click="ToggleFavorite_Click"/>
-                                                    <Button Content="打开版本文件夹" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Padding="16,6" Click="OpenInstanceDir_Click"/>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}">
-                                            <StackPanel>
-                                                <TextBlock Text="快捷方式" Style="{StaticResource PclSectionTitle}"/>
-                                                <WrapPanel Margin="0,14,0,0">
-                                                    <Button Content="版本文件夹" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenInstanceDir_Click"/>
-                                                    <Button Content="DSH_HOME" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenHome_Click"/>
-                                                    <Button Content="工作区" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenWorkspace_Click"/>
-                                                    <Button Content="日志目录" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenLogs_Click"/>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                    <StackPanel x:Name="VSSettingsPanel" Visibility="Collapsed">
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <TextBlock Text="DSH 版本管理（独立目录）" Style="{StaticResource PclSectionTitle}"/>
-                                                <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="每个独立版本目录（versions\&lt;id&gt;\）自带 dsh\ 程序、home\、workspace\ 与 version.json。下方可切换当前版本使用的 DSH 程序，或输入版本号新建独立版本。"/>
-                                                <Grid Margin="0,0,0,10">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="90"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="使用版本" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
-                                                    <ComboBox Grid.Column="1" x:Name="InstanceVersionCombo" Style="{StaticResource PclCombo}" Margin="0,0,8,0" SelectionChanged="InstanceVersionCombo_SelectionChanged"/>
-                                                    <Button Grid.Column="2" Content="重新识别" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="RescanVersions_Click"/>
-                                                </Grid>
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="90"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="新建版本" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
-                                                    <TextBox Grid.Column="1" x:Name="InstallVersionBox" Style="{StaticResource FieldBox}" Margin="0,0,8,0" KeyDown="InstallVersionBox_KeyDown" ToolTip="要安装的版本号，例如 0.4.0-rc.2、0.4.0-rc.1 或 latest"/>
-                                                    <Button Grid.Column="2" x:Name="InstallVersionButton" Content="新建独立版本" Style="{StaticResource PrimaryButton}" Click="InstallVersion_Click"/>
-                                                </Grid>
-                                                <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="90" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「新建独立版本」，会在 versions\&lt;id&gt;\ 下创建独立版本目录并安装 dsh 程序。&#x0a;"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}">
-                                            <StackPanel>
-                                                <TextBlock Text="版本启动参数" Style="{StaticResource PclSectionTitle}"/>
-                                                <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: — · Profile: web" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" Margin="0,10,0,0" TextWrapping="Wrap"/>
-                                                <Button Content="打开启动器设置" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="GoSettings_Click"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                    <StackPanel x:Name="VSPathsPanel" Visibility="Collapsed">
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <TextBlock Text="版本目录与路径" Style="{StaticResource PclSectionTitle}"/>
-                                                <Grid Margin="0,12,0,0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="150"/>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <Grid.RowDefinitions>
-                                                        <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
-                                                    </Grid.RowDefinitions>
-                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="DSH 安装目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="13"/>
-                                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InstAppText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                    <Button Grid.Row="0" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenApp_Click"/>
-                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="DSH_HOME 数据目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="13"/>
-                                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InstHomeText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                    <Button Grid.Row="1" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenHome_Click"/>
-                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="工作区根目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="13"/>
-                                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InstWorkspaceText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                    <Button Grid.Row="2" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenWorkspace_Click"/>
-                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="日志目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="13"/>
-                                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InstLogsText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                    <Button Grid.Row="3" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenLogs_Click"/>
-                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Node 运行时" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="13"/>
-                                                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="InstNodeText" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                </Grid>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <TextBlock Text="启动命令预览" Style="{StaticResource PclSectionTitle}"/>
-                                                <TextBox x:Name="CommandPreviewBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="86" Text="启动后将在此显示当前版本的实际启动命令。"/>
-                                                <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="环境变量：DSH_HOME 指向当前版本的数据目录；工作目录为当前版本的 workspace；NODE_OPTIONS 已清空，不继承外部环境的额外参数。"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}">
-                                            <StackPanel>
-                                                <Grid>
-                                                    <TextBlock Text="环境自检" Style="{StaticResource PclSectionTitle}" VerticalAlignment="Center"/>
-                                                    <Button Content="运行自检" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="RunSelfCheck_Click"/>
-                                                </Grid>
-                                                <TextBox x:Name="SelfCheckBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="130" Text="尚未运行自检。"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                    <StackPanel x:Name="VSAdvancedPanel" Visibility="Collapsed">
-                                        <Border Style="{StaticResource Card}">
-                                            <StackPanel>
-                                                <TextBlock Text="高级管理" Style="{StaticResource PclSectionTitle}"/>
-                                                <TextBlock Margin="0,8,0,12" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="删除版本会永久删除整个版本目录（含 dsh\ 程序、home\ 与 workspace\），该操作不可恢复；默认实例（根目录）受保护不会删除。"/>
-                                                <Button Content="删除此版本" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="DeleteInstance_Click"/>
-                                                <TextBox x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" Visibility="Collapsed" KeyDown="InstanceNameBox_KeyDown"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </StackPanel>
-                                </StackPanel>
-                            </ScrollViewer>
-                        </Grid>
-
-<!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
-                        <Grid x:Name="PageDownload" Visibility="Collapsed" Margin="0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="20,20,20,10" Padding="15,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
-                                    <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
-                                    <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
-                                </Grid>
-                            </Border>
-                            <Grid Grid.Row="1" Margin="20,0,20,20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="150"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
-                                    <StackPanel>
-                                        <TextBlock Text="版本分类" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="8,4,0,8"/>
-                                        <RadioButton x:Name="DlCatAll" Content="全部版本" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="all" IsChecked="True" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatRelease" Content="正式版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="release" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatPreview" Content="预览版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="preview" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatInstalled" Content="已安装" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="installed" Checked="DownloadCategory_Changed"/>
-                                        <TextBlock x:Name="DownloadStatusText" Text="正在准备版本列表…" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="8,14,4,4" LineHeight="18"/>
-                                    </StackPanel>
-                                </Border>
-                                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                                    <StackPanel>
-                                        <Border x:Name="DlLatestCard" Style="{StaticResource Card}" Margin="0,0,0,12" Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush5}" BorderThickness="1.5">
-                                            <StackPanel>
-                                                <TextBlock Text="最新版本" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                                                <StackPanel x:Name="DownloadLatestPanel" Margin="0,6,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border x:Name="DlReleaseCard" Style="{StaticResource Card}" Margin="0,0,0,12">
-                                            <StackPanel>
-                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadToggleRelease_Click">
-                                                    <Grid>
-                                                        <TextBlock x:Name="DlReleaseTitle" Text="正式版" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
-                                                        <TextBlock x:Name="DlReleaseChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="目录与路径" Style="{StaticResource PclSectionTitle}"/>
+                                                    <Grid Margin="0,12,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="34"/><RowDefinition Height="34"/><RowDefinition Height="34"/><RowDefinition Height="34"/><RowDefinition Height="34"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="DSH 程序目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5"/>
+                                                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InstAppText" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <Button Grid.Row="0" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,3" Click="OpenApp_Click"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="DSH_HOME 数据目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5"/>
+                                                        <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InstHomeText" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <Button Grid.Row="1" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,3" Click="OpenHome_Click"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="工作区根目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InstWorkspaceText" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <Button Grid.Row="2" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,3" Click="OpenWorkspace_Click"/>
+                                                        <TextBlock Grid.Row="3" Grid.Column="0" Text="日志目录" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5"/>
+                                                        <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InstLogsText" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                        <Button Grid.Row="3" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,3" Click="OpenLogs_Click"/>
+                                                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Node 运行时" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" FontSize="12.5"/>
+                                                        <TextBlock Grid.Row="4" Grid.Column="1" x:Name="InstNodeText" VerticalAlignment="Center" FontSize="12.5" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
                                                     </Grid>
-                                                </Button>
-                                                <StackPanel x:Name="DownloadReleasePanel" Margin="0,6,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border x:Name="DlPreviewCard" Style="{StaticResource Card}" Margin="0,0,0,12">
-                                            <StackPanel>
-                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadTogglePreview_Click">
+                                                </StackPanel>
+                                            </Border>                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
                                                     <Grid>
-                                                        <TextBlock x:Name="DlPreviewTitle" Text="预览版" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
-                                                        <TextBlock x:Name="DlPreviewChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="环境自检" Style="{StaticResource PclSectionTitle}" VerticalAlignment="Center"/>
+                                                        <Button Content="运行自检" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="RunSelfCheck_Click"/>
                                                     </Grid>
-                                                </Button>
-                                                <StackPanel x:Name="DownloadPreviewPanel" Margin="0,6,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                        <Border x:Name="DlInstalledCard" Style="{StaticResource Card}" Margin="0,0,0,12">
-                                            <StackPanel>
-                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadToggleInstalled_Click">
+                                                    <TextBox x:Name="SelfCheckBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="130" Text="尚未运行自检。"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="VSSettingsPanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="启动选项" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="以下设置仅作用于当前版本，保存在 launcher\instances.json；修改端口或额外参数后需重启 DSH 生效。"/>
                                                     <Grid>
-                                                        <TextBlock x:Name="DlInstalledTitle" Text="已安装" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
-                                                        <TextBlock x:Name="DlInstalledChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="启动模式（Profile）" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Style="{StaticResource PclCombo}" Margin="0,0,0,12" IsEnabled="False">
+                                                            <ComboBoxItem Content="web" IsSelected="True"/>
+                                                        </ComboBox>
+                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="监听端口" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="PortBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text="0"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="额外参数" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExtraArgsBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text=""/>
+                                                        <CheckBox Grid.Row="3" Grid.Column="1" x:Name="AutoOpenCheck" Content="就绪后自动在默认浏览器打开网页界面" FontSize="13" Foreground="{DynamicResource ColorBrush1}" IsChecked="True" Margin="0,4,0,0"/>
                                                     </Grid>
-                                                </Button>
-                                                <StackPanel x:Name="DownloadInstalledPanel" Margin="0,6,0,0"/>
-                                            </StackPanel>
-                                        </Border>
+                                                    <TextBlock Margin="0,10,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="仅支持 web：当前 dsh 无 tui profile；headless 为一次性命令行任务模式，请在首页隔离终端中执行。端口 0 表示由系统自动分配空闲端口。"/>
+                                                    <TextBlock Text="启动命令预览" Style="{StaticResource PclSectionTitle}" Margin="0,16,0,0"/>
+                                                    <TextBox x:Name="CommandPreviewBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="86" Text="启动后将在此显示当前版本的实际启动命令。"/>
+                                                    <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="环境变量：DSH_HOME 指向当前版本的数据目录；工作目录为当前版本的 workspace；NODE_OPTIONS 已清空，不继承外部环境的额外参数。"/>
+                                                    <Button Content="保存设置" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Click="SaveSettings_Click"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="VSModifyPanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="个性化" Style="{StaticResource PclSectionTitle}"/>
+                                                    <WrapPanel Margin="0,14,0,0">
+                                                        <Button Content="修改版本名" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="RenameVersionFromSettings_Click"/>
+                                                        <Button Content="修改版本描述" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="EditVersionDesc_Click"/>
+                                                        <Button x:Name="FavoriteInstanceButton" Content="☆ 收藏" Style="{StaticResource SecondaryButton}" Padding="16,6" Click="ToggleFavorite_Click"/>
+                                                    </WrapPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="DSH 程序版本" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="每个独立版本目录（versions\&lt;id&gt;\）自带 dsh\ 程序、home\、workspace\ 与 version.json。下方可切换当前版本使用的 DSH 程序，或输入版本号新建独立版本。"/>
+                                                    <Grid Margin="0,0,0,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="90"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="使用版本" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
+                                                        <ComboBox Grid.Column="1" x:Name="InstanceVersionCombo" Style="{StaticResource PclCombo}" Margin="0,0,8,0" SelectionChanged="InstanceVersionCombo_SelectionChanged"/>
+                                                        <Button Grid.Column="2" Content="重新识别" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="RescanVersions_Click"/>
+                                                    </Grid>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="90"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="新建版本" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
+                                                        <TextBox Grid.Column="1" x:Name="InstallVersionBox" Style="{StaticResource FieldBox}" Margin="0,0,8,0" KeyDown="InstallVersionBox_KeyDown" ToolTip="要安装的版本号，例如 0.4.0-rc.2、0.4.0-rc.1 或 latest"/>
+                                                        <Button Grid.Column="2" x:Name="InstallVersionButton" Content="新建独立版本" Style="{StaticResource PrimaryButton}" Click="InstallVersion_Click"/>
+                                                    </Grid>
+                                                    <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="90" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「新建独立版本」，会在 versions\&lt;id&gt;\ 下创建独立版本目录并安装 dsh 程序。&#x0a;"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="高级管理" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,8,0,12" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="删除版本会永久删除整个版本目录（含 dsh\ 程序、home\ 与 workspace\），该操作不可恢复；默认实例（根目录）受保护不会删除。"/>
+                                                    <Button Content="删除此版本" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="DeleteInstance_Click"/>
+                                                    <TextBox x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" Visibility="Collapsed" KeyDown="InstanceNameBox_KeyDown"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="VSExportPanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="导出" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,8,0,12" FontSize="12.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="导出的文件保存在当前版本目录的 exports\ 下。启动脚本会写入当前版本的 DSH_HOME 与工作目录，可在资源管理器中双击运行。"/>
+                                                    <WrapPanel>
+                                                        <Button Content="导出启动脚本 (.bat)" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="ExportStartScript_Click"/>
+                                                        <Button Content="导出实例信息 (.json)" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="ExportInstanceInfo_Click"/>
+                                                        <Button Content="打开导出目录" Style="{StaticResource SecondaryButton}" Click="OpenExports_Click"/>
+                                                    </WrapPanel>
+                                                    <TextBox x:Name="ExportLogBox" Style="{StaticResource LogBox}" Height="120" Margin="0,12,0,0" Text="[就绪] 导出结果会显示在这里。"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>
-                            </Grid>
-                        </Grid>
-
-                        <!-- ===== PAGE: PLUGINS ===== -->
-                        <Grid x:Name="PagePlugins" Visibility="Collapsed" Margin="20,20,20,20">
+                                <!-- ===== PAGE: PLUGINS ===== -->
+                        <Grid x:Name="VSModPanel" Visibility="Collapsed" Margin="20,20,20,20">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
@@ -706,8 +645,92 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                            </Grid>
+                        </Grid>
 
-                                                <!-- ===== PAGE: SETTINGS (PCL 风格启动器设置) ===== -->
+
+
+<!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
+                        <Grid x:Name="PageDownload" Visibility="Collapsed" Margin="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="20,20,20,10" Padding="15,12">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
+                                    <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
+                                </Grid>
+                            </Border>
+                            <Grid Grid.Row="1" Margin="20,0,20,20">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
+                                    <StackPanel>
+                                        <TextBlock Text="版本分类" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="8,4,0,8"/>
+                                        <RadioButton x:Name="DlCatAll" Content="全部版本" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="all" IsChecked="True" Checked="DownloadCategory_Changed"/>
+                                        <RadioButton x:Name="DlCatRelease" Content="正式版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="release" Checked="DownloadCategory_Changed"/>
+                                        <RadioButton x:Name="DlCatPreview" Content="预览版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="preview" Checked="DownloadCategory_Changed"/>
+                                        <RadioButton x:Name="DlCatInstalled" Content="已安装" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="installed" Checked="DownloadCategory_Changed"/>
+                                        <TextBlock x:Name="DownloadStatusText" Text="正在准备版本列表…" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="8,14,4,4" LineHeight="18"/>
+                                    </StackPanel>
+                                </Border>
+                                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                                    <StackPanel>
+                                        <Border x:Name="DlLatestCard" Style="{StaticResource Card}" Margin="0,0,0,12" Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush5}" BorderThickness="1.5">
+                                            <StackPanel>
+                                                <TextBlock Text="最新版本" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                                                <StackPanel x:Name="DownloadLatestPanel" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="DlReleaseCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadToggleRelease_Click">
+                                                    <Grid>
+                                                        <TextBlock x:Name="DlReleaseTitle" Text="正式版" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
+                                                        <TextBlock x:Name="DlReleaseChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Button>
+                                                <StackPanel x:Name="DownloadReleasePanel" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="DlPreviewCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadTogglePreview_Click">
+                                                    <Grid>
+                                                        <TextBlock x:Name="DlPreviewTitle" Text="预览版" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
+                                                        <TextBlock x:Name="DlPreviewChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Button>
+                                                <StackPanel x:Name="DownloadPreviewPanel" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border x:Name="DlInstalledCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+                                            <StackPanel>
+                                                <Button Style="{StaticResource CollapseHeaderButton}" Click="DownloadToggleInstalled_Click">
+                                                    <Grid>
+                                                        <TextBlock x:Name="DlInstalledTitle" Text="已安装" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" HorizontalAlignment="Left"/>
+                                                        <TextBlock x:Name="DlInstalledChevron" Text="⌃" FontSize="14" Foreground="{DynamicResource Accent}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Button>
+                                                <StackPanel x:Name="DownloadInstalledPanel" Margin="0,6,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
+
+                        <!-- ===== PAGE: SETTINGS (PCL 风格启动器设置) ===== -->
                         <Grid x:Name="PageSettings" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200"/>
@@ -715,50 +738,14 @@
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                                 <StackPanel Margin="0,18,0,0">
-                                    <RadioButton x:Name="SettingsNavStart" Content="启动" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="start" IsChecked="True" Checked="SettingsNav_Checked"/>
-                                    <RadioButton x:Name="SettingsNavNetwork" Content="网络" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="network" Checked="SettingsNav_Checked"/>
+                                    <RadioButton x:Name="SettingsNavNetwork" Content="网络" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="network" IsChecked="True" Checked="SettingsNav_Checked"/>
                                     <RadioButton x:Name="SettingsNavOther" Content="其他" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="other" Checked="SettingsNav_Checked"/>
                                 </StackPanel>
                             </Border>
                             <Grid Grid.Column="1" Background="{DynamicResource ColorBrushPageBg}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
                                     <StackPanel Margin="20,20,20,20">
-                                        <StackPanel x:Name="SettingsStartPanel">
-                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                                <StackPanel>
-                                                    <TextBlock Text="启动选项" Style="{StaticResource PclSectionTitle}"/>
-                                                    <Grid Margin="0,14,0,0">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="150"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="启动模式（Profile）" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
-                                                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Style="{StaticResource PclCombo}" Margin="0,0,0,12" IsEnabled="False">
-                                                            <ComboBoxItem Content="web" IsSelected="True"/>
-                                                        </ComboBox>
-                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="监听端口" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
-                                                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="PortBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text="0"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="额外参数" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" Margin="0,0,0,12"/>
-                                                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExtraArgsBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text=""/>
-                                                        <CheckBox Grid.Row="3" Grid.Column="1" x:Name="AutoOpenCheck" Content="就绪后自动在默认浏览器打开网页界面" FontSize="13" Foreground="{DynamicResource ColorBrush1}" IsChecked="True" Margin="0,4,0,0"/>
-                                                    </Grid>
-                                                    <TextBlock Margin="0,10,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                               Text="仅支持 web：当前 dsh 无 tui profile；headless 为一次性命令行任务模式，请在「终端」页执行。端口 0 表示由系统自动分配空闲端口；修改端口或额外参数后需重启 DSH 生效。"/>
-                                                </StackPanel>
-                                            </Border>
-                                            <Border Style="{StaticResource Card}">
-                                                <StackPanel>
-                                                    <TextBlock Text="版本管理" Style="{StaticResource PclSectionTitle}"/>
-                                                    <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                               Text="每个版本使用独立的 versions\&lt;id&gt;\ 目录（dsh\ 程序 + home\ + workspace\ + version.json）。"/>
-                                                    <Button Content="打开版本管理" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="GoInstances_Click"/>
-                                                </StackPanel>
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel x:Name="SettingsNetworkPanel" Visibility="Collapsed">
+                                        <StackPanel x:Name="SettingsNetworkPanel">
                                             <Border Style="{StaticResource Card}">
                                                 <StackPanel>
                                                     <TextBlock Text="网络与代理" Style="{StaticResource PclSectionTitle}"/>

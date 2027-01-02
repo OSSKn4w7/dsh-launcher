@@ -23,6 +23,7 @@ public partial class MainWindow
     {
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
         public string Dir { get; set; } = ".";
         public string Profile { get; set; } = "web";
         public string Port { get; set; } = "0";
@@ -571,6 +572,7 @@ public partial class MainWindow
         SelectedInstanceNameText.Text = _activeInstance.Name;
         SelectedInstancePathText.Text = ResolveInstanceDir(_activeInstance);
         SelectedInstanceMetaText.Text = $"DSH_HOME: {_homeDir}    ·    Profile: {_config.Profile}    ·    dsh {_dshVersion}";
+        if (SelectedInstanceDescText != null) SelectedInstanceDescText.Text = string.IsNullOrWhiteSpace(_activeInstance.Description) ? "暂无描述" : _activeInstance.Description;
         InstanceNameBox.Text = _activeInstance.Name;
         FavoriteInstanceButton.Content = _activeInstance.Favorite ? "★ 已收藏" : "☆ 收藏";
         if (PageVersionSettings != null && PageVersionSettings.Visibility == Visibility.Visible && SubHeaderTitle != null)
@@ -631,15 +633,16 @@ public partial class MainWindow
         var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "overview";
         VSOverviewPanel.Visibility = tag == "overview" ? Visibility.Visible : Visibility.Collapsed;
         VSSettingsPanel.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
-        VSPathsPanel.Visibility = tag == "paths" ? Visibility.Visible : Visibility.Collapsed;
-        VSAdvancedPanel.Visibility = tag == "advanced" ? Visibility.Visible : Visibility.Collapsed;
+        VSModifyPanel.Visibility = tag == "modify" ? Visibility.Visible : Visibility.Collapsed;
+        VSModPanel.Visibility = tag == "mod" ? Visibility.Visible : Visibility.Collapsed;
+        VSExportPanel.Visibility = tag == "export" ? Visibility.Visible : Visibility.Collapsed;
+        if (tag == "mod") OnPluginsTabActivated();
     }
 
     private void SettingsNav_Checked(object sender, RoutedEventArgs e)
     {
-        if (SettingsStartPanel == null || !IsLoaded) return;
-        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "start";
-        SettingsStartPanel.Visibility = tag == "start" ? Visibility.Visible : Visibility.Collapsed;
+        if (SettingsNetworkPanel == null || !IsLoaded) return;
+        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "network";
         SettingsNetworkPanel.Visibility = tag == "network" ? Visibility.Visible : Visibility.Collapsed;
         SettingsOtherPanel.Visibility = tag == "other" ? Visibility.Visible : Visibility.Collapsed;
     }
