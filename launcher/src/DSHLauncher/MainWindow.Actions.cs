@@ -28,7 +28,7 @@ public partial class MainWindow
         AppendLog($"[设置] 已切换 profile 为 {_config.Profile}" + (IsRunning ? "（重启 DSH 后生效）" : ""));
     }
 
-    private void GoSettings_Click(object sender, RoutedEventArgs e) => NavSettings.IsChecked = true;
+    private void GoSettings_Click(object sender, RoutedEventArgs e) => OpenCurrentVersionSettings();
 
     private void OpenDir(string path)
     {

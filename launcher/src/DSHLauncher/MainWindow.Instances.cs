@@ -604,7 +604,9 @@ public partial class MainWindow
         if (!IsLoaded) return;
         RefreshInstanceListUi();
     }
-    private void OpenVersionSettings_Click(object sender, RoutedEventArgs e)
+    private void OpenVersionSettings_Click(object sender, RoutedEventArgs e) => OpenCurrentVersionSettings();
+
+    private void OpenCurrentVersionSettings()
     {
         if (PageVersionSettings == null || _activeInstance == null) return;
         EnterSubMode($"版本设置 - {_activeInstance.Name}");

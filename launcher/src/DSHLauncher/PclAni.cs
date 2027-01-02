@@ -157,7 +157,7 @@ public static class PclAni
 
             var el = op.Element;
             var st = StateOf(el);
-            var prop = (int)op.Kind - 1;                     // 0 Opacity / 1 TX / 2 TY
+            var prop = (int)op.Kind;                        // 0 Opacity / 1 TX / 2 TY
             var key = (el, prop);
 
             double from;
