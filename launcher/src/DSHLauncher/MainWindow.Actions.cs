@@ -149,12 +149,10 @@ public partial class MainWindow
         _config.AutoOpen = true;
         _config.StopOnClose = true;
         _config.UiLauncherTheme = 0;
-        _config.UiBackgroundColorful = true;
-        _config.UiLauncherHue = 210;
-        _config.UiLauncherSat = 85;
-        _config.UiLauncherLight = 20;
-        _config.UiLauncherDelta = 90;
+        _config.UiAppearance = 0;
+        _config.UiBackgroundGradient = true;
         ApplyThemeFromConfig();
+        if (IsLoaded) InitThemeUi();
         SaveConfig();
         LoadSettingsToUi();
         SettingsHintText.Foreground = SuccessBrush;

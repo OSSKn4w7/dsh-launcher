@@ -210,13 +210,13 @@ public partial class MainWindow
             Text = "当前目录不是空的",
             FontSize = 17,
             FontWeight = FontWeights.Bold,
-            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x34, 0x3D, 0x4A)),
+            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x1C, 0x2A, 0x3F)),
         });
         panel.Children.Add(new TextBlock
         {
             Text = $"目录：{dir}",
             FontSize = 12,
-            Foreground = ResBrush("TextSecondary", Color.FromRgb(0x73, 0x73, 0x73)),
+            Foreground = ResBrush("TextSecondary", Color.FromRgb(0x5C, 0x6B, 0x80)),
             Margin = new Thickness(0, 8, 0, 0),
             TextWrapping = TextWrapping.Wrap,
         });
@@ -227,7 +227,7 @@ public partial class MainWindow
         {
             Text = $"发现 {others.Count} 个其他项目：{preview}",
             FontSize = 12.5,
-            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x34, 0x3D, 0x4A)),
+            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x1C, 0x2A, 0x3F)),
             Margin = new Thickness(0, 6, 0, 0),
             TextWrapping = TextWrapping.Wrap,
             MaxHeight = 78,
@@ -237,7 +237,7 @@ public partial class MainWindow
         {
             Text = "首次使用需要在当前目录初始化运行数据（home、workspace、versions、app、launcher）。请选择处理方式：",
             FontSize = 12.5,
-            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x34, 0x3D, 0x4A)),
+            Foreground = ResBrush("TextPrimary", Color.FromRgb(0x1C, 0x2A, 0x3F)),
             Margin = new Thickness(0, 12, 0, 0),
             TextWrapping = TextWrapping.Wrap,
             LineHeight = 20,

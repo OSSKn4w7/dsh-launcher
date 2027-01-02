@@ -7,45 +7,69 @@
         <FontFamily x:Key="AppFont">Microsoft YaHei UI, Segoe UI</FontFamily>
         <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Microsoft YaHei UI</FontFamily>
 
-        <!-- PCL2 调色板（Application.xaml）：ColorBrush1..8 / Gray1..8 -->
-        <SolidColorBrush x:Key="ColorBrush1" Color="#343D4A"/>
-        <SolidColorBrush x:Key="ColorBrush2" Color="#0B5BCB"/>
-        <SolidColorBrush x:Key="ColorBrush3" Color="#1370F3"/>
-        <SolidColorBrush x:Key="ColorBrush4" Color="#4890F5"/>
-        <SolidColorBrush x:Key="ColorBrush5" Color="#96C0F9"/>
-        <SolidColorBrush x:Key="ColorBrush6" Color="#D5E6FD"/>
-        <SolidColorBrush x:Key="ColorBrush7" Color="#E0EAFD"/>
-        <SolidColorBrush x:Key="ColorBrush8" Color="#EAF2FE"/>
-        <SolidColorBrush x:Key="ColorBrushGray1" Color="#404040"/>
-        <SolidColorBrush x:Key="ColorBrushGray2" Color="#737373"/>
-        <SolidColorBrush x:Key="ColorBrushGray3" Color="#8C8C8C"/>
-        <SolidColorBrush x:Key="ColorBrushGray4" Color="#A6A6A6"/>
-        <SolidColorBrush x:Key="ColorBrushGray5" Color="#CCCCCC"/>
-        <SolidColorBrush x:Key="ColorBrushGray6" Color="#EBEBEB"/>
-        <SolidColorBrush x:Key="ColorBrush7Gray" Color="#F0F0F0"/>
-        <SolidColorBrush x:Key="ColorBrushGray8" Color="#F5F5F5"/>
-        <SolidColorBrush x:Key="ColorBrushRedBack" Color="#80FBDDDD"/>
-        <SolidColorBrush x:Key="ColorBrushRedLight" Color="#FF4C4C"/>
-        <SolidColorBrush x:Key="ColorBrushRedDark" Color="#CE2111"/>
+        <!-- 默认外观：晴空（浅色）。运行时由 ThemeManager 按所选主题/模式写入实际配色 -->
+        <SolidColorBrush x:Key="ColorBrush1" Color="#1C2A3F"/>
+        <SolidColorBrush x:Key="ColorBrush2" Color="#1A57B8"/>
+        <SolidColorBrush x:Key="ColorBrush3" Color="#2E7CE4"/>
+        <SolidColorBrush x:Key="ColorBrush4" Color="#5FA2F5"/>
+        <SolidColorBrush x:Key="ColorBrush5" Color="#83B4F6"/>
+        <SolidColorBrush x:Key="ColorBrush6" Color="#B9D2F5"/>
+        <SolidColorBrush x:Key="ColorBrush7" Color="#E4EFFC"/>
+        <SolidColorBrush x:Key="ColorBrush8" Color="#F0F6FD"/>
+        <SolidColorBrush x:Key="ColorBrushGray1" Color="#1C2A3F"/>
+        <SolidColorBrush x:Key="ColorBrushGray2" Color="#5C6B80"/>
+        <SolidColorBrush x:Key="ColorBrushGray3" Color="#7C8AA0"/>
+        <SolidColorBrush x:Key="ColorBrushGray4" Color="#AEB9C9"/>
+        <SolidColorBrush x:Key="ColorBrushGray5" Color="#C9D5E3"/>
+        <SolidColorBrush x:Key="ColorBrushGray6" Color="#E1E9F2"/>
+        <SolidColorBrush x:Key="ColorBrush7Gray" Color="#EEF3F8"/>
+        <SolidColorBrush x:Key="ColorBrushGray8" Color="#F5F9FD"/>
+        <SolidColorBrush x:Key="ColorBrushRedBack" Color="#1FC0302A"/>
+        <SolidColorBrush x:Key="ColorBrushRedLight" Color="#D9483F"/>
+        <SolidColorBrush x:Key="ColorBrushRedDark" Color="#C0302A"/>
         <SolidColorBrush x:Key="ColorBrushHalfWhite" Color="#55FFFFFF"/>
-        <SolidColorBrush x:Key="ColorBrushSemiTransparent" Color="#01EAF2FE"/>
+        <SolidColorBrush x:Key="ColorBrushSemiTransparent" Color="#06F0F6FD"/>
 
-        <!-- 兼容旧代码引用名 -->
-        <SolidColorBrush x:Key="Accent" Color="#1370F3"/>
-        <SolidColorBrush x:Key="AccentDark" Color="#0B5BCB"/>
-        <SolidColorBrush x:Key="AccentLight" Color="#4890F5"/>
-        <SolidColorBrush x:Key="PageBg" Color="#F5F8FC"/>
-        <SolidColorBrush x:Key="CardBorder" Color="#E6EBF2"/>
-        <SolidColorBrush x:Key="TextPrimary" Color="#343D4A"/>
-        <SolidColorBrush x:Key="TextSecondary" Color="#737373"/>
-        <SolidColorBrush x:Key="LogBg" Color="#F5F8FD"/>
-        <SolidColorBrush x:Key="Success" Color="#1FB26F"/>
-        <SolidColorBrush x:Key="Danger" Color="#CE2111"/>
+        <!-- 语义色 -->
+        <SolidColorBrush x:Key="Accent" Color="#2E7CE4"/>
+        <SolidColorBrush x:Key="AccentDark" Color="#1A57B8"/>
+        <SolidColorBrush x:Key="AccentLight" Color="#5FA2F5"/>
+        <SolidColorBrush x:Key="PageBg" Color="#EBF3FE"/>
+        <SolidColorBrush x:Key="CardBorder" Color="#E1E9F2"/>
+        <SolidColorBrush x:Key="TextPrimary" Color="#1C2A3F"/>
+        <SolidColorBrush x:Key="TextSecondary" Color="#5C6B80"/>
+        <SolidColorBrush x:Key="LogBg" Color="#EEF4FD"/>
+        <SolidColorBrush x:Key="Success" Color="#15976A"/>
+        <SolidColorBrush x:Key="Danger" Color="#C0302A"/>
+        <SolidColorBrush x:Key="ColorBrushCardBorder" Color="#E1E9F2"/>
+        <SolidColorBrush x:Key="ColorBrushSurface" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ColorBrushSurfaceSolid" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ColorBrushSuccess" Color="#15976A"/>
+        <SolidColorBrush x:Key="ColorBrushSuccessBg" Color="#E3F5EC"/>
+        <SolidColorBrush x:Key="ColorBrushDanger" Color="#C0302A"/>
+        <SolidColorBrush x:Key="ColorBrushDangerSoft" Color="#1FC0302A"/>
+        <SolidColorBrush x:Key="ColorBrushStar" Color="#E09400"/>
+        <SolidColorBrush x:Key="ColorBrushTerminalBg" Color="#0E1726"/>
+        <SolidColorBrush x:Key="ColorBrushTerminalFg" Color="#D8E4F5"/>
+        <LinearGradientBrush x:Key="ColorBrushTopBar" StartPoint="0,0" EndPoint="1,0">
+            <GradientStop Color="#1A51A7" Offset="0"/>
+            <GradientStop Color="#276BC8" Offset="0.55"/>
+            <GradientStop Color="#4D8FE0" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ColorBrushAvatar" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#79B1F6" Offset="0"/>
+            <GradientStop Color="#2E7CE4" Offset="1"/>
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="ColorBrushPageBg" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#EBF3FE" Offset="0"/>
+            <GradientStop Color="#F5F9FF" Offset="0.55"/>
+            <GradientStop Color="#E3EEFD" Offset="1"/>
+        </LinearGradientBrush>
 
         <!-- PCL MyCard：白底、圆角 12、1px 5.5% 边框（阴影由窗口层/卡片背景承担，不作用于文字） -->
         <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#0E343D4A"/>
+            <Setter Property="Background" Value="{DynamicResource ColorBrushSurface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushCardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="15"/>
@@ -134,7 +158,7 @@
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
             <Setter Property="a:PclAnim.ColorType" Value="Red"/>
-            <Setter Property="Foreground" Value="#CE2111"/>
+            <Setter Property="Foreground" Value="{DynamicResource Danger}"/>
         </Style>
 
         <Style x:Key="ToolButton" TargetType="Button">
@@ -314,7 +338,7 @@
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="10,6"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource ColorBrushSurfaceSolid}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush5}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -341,7 +365,7 @@
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
-            <Setter Property="Background" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource ColorBrushSurfaceSolid}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush5}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,5"/>

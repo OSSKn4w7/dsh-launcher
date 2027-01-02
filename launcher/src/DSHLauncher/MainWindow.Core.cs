@@ -24,13 +24,10 @@ public partial class MainWindow : Window
         public bool StopOnClose { get; set; } = true;
         public bool ShortcutPromptShown { get; set; } = false;
 
-        // ---- 主题状态源（PCL2 风格配色，跟随当前主题）----
+        // ---- 外观主题（原创主题 + 自动/浅色/深色）----
         public int UiLauncherTheme { get; set; } = 0;
-        public bool UiBackgroundColorful { get; set; } = true;
-        public int UiLauncherHue { get; set; } = 210;
-        public int UiLauncherSat { get; set; } = 85;
-        public int UiLauncherLight { get; set; } = 20;
-        public int UiLauncherDelta { get; set; } = 90;
+        public int UiAppearance { get; set; } = 0;            // 0 自动 / 1 浅色 / 2 深色
+        public bool UiBackgroundGradient { get; set; } = true; // 页面渐变背景
     }
 
     private readonly string _rootDir;
@@ -66,11 +63,11 @@ public partial class MainWindow : Window
     private static readonly Regex UrlRegex = new(@"https?://[^\s""'<>]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     // PCL 主题：这些画刷不再写死，跟随 ThemeManager（属性每次取当前主题色）
     private static Brush AccentBrush => new SolidColorBrush(ThemeManager.C3);
-    private static Brush DangerBrush => new SolidColorBrush(Color.FromRgb(0xE0, 0x55, 0x55));
-    private static Brush SuccessBrush => new SolidColorBrush(Color.FromRgb(0x1F, 0xB2, 0x6F));
+    private static Brush DangerBrush => new SolidColorBrush(ThemeManager.DangerColor);
+    private static Brush SuccessBrush => new SolidColorBrush(ThemeManager.SuccessColor);
     private static Brush MutedBrush => new SolidColorBrush(ThemeManager.Gray2.ToWpf());
-    private static Brush RunningBg => new SolidColorBrush(Color.FromRgb(0xE8, 0xF7, 0xEF));
-    private static Brush StoppedBg => new SolidColorBrush(Color.FromRgb(0xEE, 0xF2, 0xF8));
+    private static Brush RunningBg => new SolidColorBrush(ThemeManager.SuccessBgColor);
+    private static Brush StoppedBg => new SolidColorBrush(ThemeManager.C7);
 
     public MainWindow()
     {
@@ -149,12 +146,9 @@ public partial class MainWindow : Window
                     _config.AutoOpen = loaded.AutoOpen;
                     _config.StopOnClose = loaded.StopOnClose;
                     _config.ShortcutPromptShown = loaded.ShortcutPromptShown;
-                    _config.UiLauncherTheme = Math.Clamp(loaded.UiLauncherTheme, 0, 14);
-                    _config.UiBackgroundColorful = loaded.UiBackgroundColorful;
-                    _config.UiLauncherHue = Math.Clamp(loaded.UiLauncherHue, 0, 360);
-                    _config.UiLauncherSat = Math.Clamp(loaded.UiLauncherSat, 0, 100);
-                    _config.UiLauncherLight = Math.Clamp(loaded.UiLauncherLight, 0, 100);
-                    _config.UiLauncherDelta = Math.Clamp(loaded.UiLauncherDelta, 0, 180);
+                    _config.UiLauncherTheme = Math.Clamp(loaded.UiLauncherTheme, 0, ThemeManager.Themes.Count - 1);
+                    _config.UiAppearance = Math.Clamp(loaded.UiAppearance, 0, 2);
+                    _config.UiBackgroundGradient = loaded.UiBackgroundGradient;
                 }
             }
         }
@@ -176,10 +170,7 @@ public partial class MainWindow : Window
     private void SaveConfig()
     {
         _config.Profile = NormalizeProfile(_config.Profile);
-        _config.UiLauncherHue = ThemeManager.CustomHue;
-        _config.UiLauncherSat = ThemeManager.CustomSat;
-        _config.UiLauncherLight = ThemeManager.CustomLight;
-        _config.UiLauncherDelta = ThemeManager.CustomDelta;
+
         SaveActiveInstanceSettings();
         try
         {
@@ -351,6 +342,11 @@ public partial class MainWindow : Window
 
     private void OnTick()
     {
+        if (ThemeManager.RefreshForSystem())
+        {
+            UpdateUi();
+            AppendLog($"[外观] 跟随系统切换为{ThemeManager.AppearanceName()}");
+        }
         if (_proc != null && _proc.HasExited)
         {
             HandleOwnProcessExit(_proc);

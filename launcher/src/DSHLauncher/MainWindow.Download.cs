@@ -159,7 +159,7 @@ public partial class MainWindow
             CornerRadius = new CornerRadius(8),
             Margin = new Thickness(0, 0, 10, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Background = new SolidColorBrush(prerelease ? Color.FromRgb(0x96, 0xC0, 0xF9) : Color.FromRgb(0x48, 0x90, 0xF5)),
+            Background = new SolidColorBrush(prerelease ? ThemeManager.C5 : ThemeManager.C4),
         };
         icon.Child = new TextBlock
         {
@@ -179,18 +179,18 @@ public partial class MainWindow
             Text = info.Version,
             FontSize = 14,
             FontWeight = FontWeights.SemiBold,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x34, 0x3D, 0x4A)),
+            Foreground = new SolidColorBrush(ThemeManager.C1),
         });
         if (showInstalledTag && info.IsInstalled)
         {
             titleRow.Children.Add(new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(0xE8, 0xF7, 0xEF)),
+                Background = new SolidColorBrush(ThemeManager.SuccessBgColor),
                 CornerRadius = new CornerRadius(7),
                 Padding = new Thickness(6, 1, 6, 1),
                 Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = "已安装", FontSize = 10.5, Foreground = new SolidColorBrush(Color.FromRgb(0x1F, 0xB2, 0x6F)) },
+                Child = new TextBlock { Text = "已安装", FontSize = 10.5, Foreground = new SolidColorBrush(ThemeManager.SuccessColor) },
             });
         }
         texts.Children.Add(titleRow);
@@ -198,7 +198,7 @@ public partial class MainWindow
         {
             Text = info.Subtitle,
             FontSize = 11.5,
-            Foreground = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)),
+            Foreground = new SolidColorBrush(ThemeManager.Gray3.ToWpf()),
             Margin = new Thickness(0, 1, 0, 0),
         });
         sp.Children.Add(texts);
@@ -258,7 +258,7 @@ public partial class MainWindow
         foreach (var row in latestRows)
             DownloadLatestPanel.Children.Add(BuildVersionRow(row, true));
         if (latestRows.Count == 0)
-            DownloadLatestPanel.Children.Add(new TextBlock { Text = "暂无数据", FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)) });
+            DownloadLatestPanel.Children.Add(new TextBlock { Text = "暂无数据", FontSize = 12, Foreground = new SolidColorBrush(ThemeManager.Gray3.ToWpf()) });
         DlLatestCard.Visibility = _downloadVersions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         DownloadReleasePanel.Children.Clear();
@@ -266,20 +266,20 @@ public partial class MainWindow
         foreach (var v in releases) DownloadReleasePanel.Children.Add(BuildVersionRow(v, true));
         DlReleaseTitle.Text = $"正式版（{releases.Count}）";
         if (releases.Count == 0)
-            DownloadReleasePanel.Children.Add(new TextBlock { Text = "暂无正式版", FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)) });
+            DownloadReleasePanel.Children.Add(new TextBlock { Text = "暂无正式版", FontSize = 12, Foreground = new SolidColorBrush(ThemeManager.Gray3.ToWpf()) });
 
         DownloadPreviewPanel.Children.Clear();
         var previews = _downloadVersions.Where(v => v.Version.Contains('-')).ToList();
         foreach (var v in previews) DownloadPreviewPanel.Children.Add(BuildVersionRow(v, true));
         DlPreviewTitle.Text = $"预览版（{previews.Count}）";
         if (previews.Count == 0)
-            DownloadPreviewPanel.Children.Add(new TextBlock { Text = "暂无预览版", FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)) });
+            DownloadPreviewPanel.Children.Add(new TextBlock { Text = "暂无预览版", FontSize = 12, Foreground = new SolidColorBrush(ThemeManager.Gray3.ToWpf()) });
 
         DownloadInstalledPanel.Children.Clear();
         foreach (var i in installedInfos) DownloadInstalledPanel.Children.Add(BuildVersionRow(i, false));
         DlInstalledTitle.Text = $"已安装（{installedInfos.Count}）";
         if (installedInfos.Count == 0)
-            DownloadInstalledPanel.Children.Add(new TextBlock { Text = "暂无已安装版本", FontSize = 12, Foreground = new SolidColorBrush(Color.FromRgb(0x8C, 0x8C, 0x8C)) });
+            DownloadInstalledPanel.Children.Add(new TextBlock { Text = "暂无已安装版本", FontSize = 12, Foreground = new SolidColorBrush(ThemeManager.Gray3.ToWpf()) });
 
         ApplyDownloadCategory();
     }

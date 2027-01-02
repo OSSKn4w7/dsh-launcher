@@ -74,7 +74,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- ============ Sidebar（PCL 左侧栏：宽 300、白底） ============ -->
-                <Border Grid.Column="0" x:Name="MainSidebar" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                <Border Grid.Column="0" x:Name="MainSidebar" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -180,7 +180,7 @@
                                     <Grid Grid.Row="0">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="隔离终端" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
+                                            <Border Background="{DynamicResource ColorBrushSuccessBg}" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
                                                 <TextBlock Text="仅作用于当前实例" FontSize="12" Foreground="{StaticResource Success}"/>
                                             </Border>
                                         </StackPanel>
@@ -189,8 +189,8 @@
                                             <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearTerminal_Click"/>
                                         </StackPanel>
                                     </Grid>
-                                    <Border Grid.Row="1" Margin="0,10,0,8" CornerRadius="8" Background="#0F1B2D" Height="110">
-                                        <TextBox x:Name="TerminalOutput" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="#DCE8FF"
+                                    <Border Grid.Row="1" Margin="0,10,0,8" CornerRadius="8" Background="{DynamicResource ColorBrushTerminalBg}" Height="110">
+                                        <TextBox x:Name="TerminalOutput" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource ColorBrushTerminalFg}"
                                                  Background="Transparent" BorderThickness="0" Padding="10" IsReadOnly="True" AcceptsReturn="True"
                                                  TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
                                     </Border>
@@ -227,7 +227,7 @@
                                 <ColumnDefinition Width="230"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                                 <StackPanel Margin="0,18,0,0">
                                     <TextBlock Text="文件夹列表" FontSize="13" Foreground="{DynamicResource ColorBrushGray3}" Margin="18,0,12,10"/>
                                     <Border Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush6}" BorderThickness="0,1,0,1" Padding="0,10">
@@ -266,7 +266,7 @@
                                                     <Setter Property="Template">
                                                         <Setter.Value>
                                                             <ControlTemplate TargetType="ListBoxItem">
-                                                                <Border x:Name="bd" Background="#FFFFFF" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="{TemplateBinding Margin}">
+                                                                <Border x:Name="bd" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="{TemplateBinding Margin}">
                                                                     <ContentPresenter/>
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
@@ -296,10 +296,10 @@
                                                             <TextBlock Text="{Binding VersionText}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                                                             <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="{DynamicResource ColorBrushGray3}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                                                         </StackPanel>
-                                                        <Border Grid.Column="2" Background="#E8F7EF" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
+                                                        <Border Grid.Column="2" Background="{DynamicResource ColorBrushSuccessBg}" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
                                                             <TextBlock Text="运行中" FontSize="11" Foreground="{StaticResource Success}"/>
                                                         </Border>
-                                                        <TextBlock Grid.Column="3" Text="{Binding FavoriteMark}" Foreground="#F5A623" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                                        <TextBlock Grid.Column="3" Text="{Binding FavoriteMark}" Foreground="{DynamicResource ColorBrushStar}" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                                         <Button Grid.Column="4" Tag="{Binding Id}" Click="RowSettings_Click" Content="⚙" Width="32" Height="32" Margin="10,0,0,0" Style="{StaticResource ToolButton}" ToolTip="版本设置"/>
                                                     </Grid>
                                                 </DataTemplate>
@@ -321,7 +321,7 @@
                                 <ColumnDefinition Width="200"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                                 <StackPanel Margin="0,18,0,0">
                                     <RadioButton x:Name="VSOverviewRadio" Content="概览" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="overview" IsChecked="True" Checked="VersionSettingsNav_Checked"/>
                                     <RadioButton x:Name="VSSettingsRadio" Content="设置" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="settings" Checked="VersionSettingsNav_Checked"/>
@@ -515,7 +515,7 @@
                                     <Grid>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="插件管理" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
+                                            <Border Background="{DynamicResource ColorBrushSuccessBg}" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
                                                 <TextBlock x:Name="PluginProfileBadge" Text="profile: web · 独立数据目录" FontSize="12" Foreground="{StaticResource Success}"/>
                                             </Border>
                                         </StackPanel>
@@ -735,7 +735,7 @@
                                 <ColumnDefinition Width="200"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                                 <StackPanel Margin="0,18,0,0">
                                     <RadioButton x:Name="SettingsNavNetwork" Content="网络" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="network" IsChecked="True" Checked="SettingsNav_Checked"/>
                                     <RadioButton x:Name="SettingsNavAppearance" Content="外观" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="appearance" Checked="SettingsNav_Checked"/>
@@ -764,36 +764,32 @@
                                             </Border>
                                         </StackPanel>
                                         <StackPanel x:Name="SettingsAppearancePanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="显示模式" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="自动模式会跟随 Windows 的应用深色 / 浅色设置并实时切换；浅色与深色为手动固定。"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                                        <RadioButton x:Name="AppearanceAutoRadio" Content="自动" Style="{StaticResource PillRadio}" GroupName="AppearanceMode" Tag="0" Checked="AppearanceRadio_Checked"/>
+                                                        <RadioButton x:Name="AppearanceLightRadio" Content="浅色" Style="{StaticResource PillRadio}" GroupName="AppearanceMode" Tag="1" Checked="AppearanceRadio_Checked"/>
+                                                        <RadioButton x:Name="AppearanceDarkRadio" Content="深色" Style="{StaticResource PillRadio}" GroupName="AppearanceMode" Tag="2" Checked="AppearanceRadio_Checked"/>
+                                                        <TextBlock x:Name="AppearanceHintText" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="主题风格" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="16 套原创主题，每套都有浅色与深色两版配色。点选色卡立即生效并自动保存。"/>
+                                                    <WrapPanel x:Name="ThemeGalleryPanel" Margin="0,14,0,0"/>
+                                                </StackPanel>
+                                            </Border>
                                             <Border Style="{StaticResource Card}">
                                                 <StackPanel>
-                                                    <TextBlock Text="外观（PCL2 主题）" Style="{StaticResource PclSectionTitle}"/>
-                                                    <Grid Margin="0,14,0,0">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="150"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="主题" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
-                                                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="ThemeCombo" Style="{StaticResource PclCombo}" Margin="0,0,0,12" SelectionChanged="ThemeCombo_SelectionChanged"/>
-                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="彩色背景" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center"/>
-                                                        <CheckBox Grid.Row="1" Grid.Column="1" x:Name="ColorfulCheck" Content="页面使用主题渐变背景（PCL UiBackgroundColorful）" FontSize="13" Foreground="{DynamicResource ColorBrush1}" IsChecked="True" Margin="0,0,0,12" Checked="ColorfulCheck_Changed" Unchecked="ColorfulCheck_Changed"/>
-                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="自定义参数" FontSize="13" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Top" Margin="0,6,0,0"/>
-                                                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal">
-                                                            <TextBlock Text="色相" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                            <TextBox x:Name="ThemeHueBox" Style="{StaticResource FieldBox}" Width="52" Height="30" Margin="0,0,10,0" Text="210"/>
-                                                            <TextBlock Text="饱和" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                            <TextBox x:Name="ThemeSatBox" Style="{StaticResource FieldBox}" Width="52" Height="30" Margin="0,0,10,0" Text="85"/>
-                                                            <TextBlock Text="亮度" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                            <TextBox x:Name="ThemeLightBox" Style="{StaticResource FieldBox}" Width="52" Height="30" Margin="0,0,10,0" Text="20"/>
-                                                            <TextBlock Text="顶栏差值" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                            <TextBox x:Name="ThemeDeltaBox" Style="{StaticResource FieldBox}" Width="52" Height="30" Margin="0,0,10,0" Text="90"/>
-                                                            <Button Content="应用" Style="{StaticResource SecondaryButton}" Click="ApplyTheme_Click"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                    <TextBlock x:Name="ThemeHintText" Margin="0,8,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                               Text="主题随 config.json 保存；自定义参数仅在选择「自定义」时生效（PCL 设置键 UiLauncherHue/Sat/Light/Delta）。"/>
+                                                    <TextBlock Text="背景" Style="{StaticResource PclSectionTitle}"/>
+                                                    <CheckBox x:Name="ColorfulCheck" Content="页面使用渐变背景（关闭则为纯色）" FontSize="13" Foreground="{DynamicResource ColorBrush1}" IsChecked="True" Margin="0,12,0,0" Checked="ColorfulCheck_Changed" Unchecked="ColorfulCheck_Changed"/>
+                                                    <TextBlock x:Name="ThemeHintText" Margin="0,10,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Text="主题与显示模式会自动保存到 config.json。"/>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>
@@ -840,7 +836,7 @@
                                 <ColumnDefinition Width="180"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
                                 <StackPanel Margin="0,18,0,0">
                                     <RadioButton x:Name="ToolsNavBox" Content="百宝箱" Style="{StaticResource PclSideNavRadio}" GroupName="ToolsNav" Tag="box" IsChecked="True" Checked="ToolsNav_Checked"/>
                                     <RadioButton x:Name="ToolsNavAbout" Content="关于" Style="{StaticResource PclSideNavRadio}" GroupName="ToolsNav" Tag="about" Checked="ToolsNav_Checked"/>
