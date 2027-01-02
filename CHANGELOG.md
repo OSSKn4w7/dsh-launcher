@@ -2,6 +2,16 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v3.0.1 — 2027-01-02
+
+[Release v3.0.1](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v3.0.1)
+
+- 修复返回导航：版本设置现在记住来源页——从启动页侧栏「版本设置」进入，返回箭头直接回启动页（不再先跳到版本选择）；从版本选择行尾 ⚙ 进入的，返回才回版本选择，再返回回启动页。
+- 布局对齐 PCL：左侧实例面板（实例详情、启动/停止、版本选择、版本设置入口）只在启动页显示；下载 / 设置 / 更多 三页整页铺满，不再带启动侧栏，各自使用本页的左侧类别栏（下载：版本分类；设置：网络 / 外观 / 其他；更多：百宝箱 / 关于）。
+- 下载页重排为「左侧版本分类栏 + 右侧版本卡片列表」，顶部版本名称输入与刷新列表保留。
+- 版本号 3.0.1。
+
+**附件**：`DSH-Launcher.exe` — 71,879,394 字节，SHA-256 `F3F68603E668B873FE40DEE3BD516D178784B1F2E9081C075E0EDEEFFA849445`
 ## v3.0.0 — 2027-01-02
 
 [Release v3.0.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v3.0.0)
