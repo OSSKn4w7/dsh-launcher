@@ -15,7 +15,7 @@ public enum TaskStepState { Pending, Active, Done }
 public sealed class TaskStep : INotifyPropertyChanged
 {
     public event PropertyChangedEventHandler? PropertyChanged;
-    public string Title { get; }
+    public string Title { get; private set; }
     public double Weight { get; }
     public TaskStepState State { get; private set; } = TaskStepState.Pending;
     public double Percent { get; private set; }
@@ -26,6 +26,13 @@ public sealed class TaskStep : INotifyPropertyChanged
     {
         Title = title;
         Weight = weight;
+    }
+
+    public void SetTitle(string title)
+    {
+        if (string.Equals(Title, title, StringComparison.Ordinal)) return;
+        Title = title;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Title)));
     }
 
     public void Activate()
@@ -219,22 +226,34 @@ public partial class MainWindow
         var sw = Stopwatch.StartNew();
         long lastBytes = 0;
         double lastT = 0, ema = 0;
+        var downloadStarted = false;
         while (!proc.HasExited)
         {
             await Task.Delay(350).ConfigureAwait(false);
             if (proc.HasExited) break;
             var bytes = CalcDirBytes(Path.Combine(probe.CacheDir, "_cacache", "content-v2"));
             var t = sw.Elapsed.TotalSeconds;
-            var dt = t - lastT;
-            if (dt > 0.05)
-            {
-                var inst = Math.Max(0, bytes - lastBytes) / dt;
-                ema = ema <= 0 ? inst : ema * 0.55 + inst * 0.45;
-                lastBytes = bytes;
-                lastT = t;
-            }
             var total = probe.TotalPackages;
             var got = probe.FetchedPackages;
+            if (!downloadStarted && got > 0)
+            {
+                // 第一个程序包开始取回：此前缓存里只有依赖元数据，不能算作下载速度的基数。
+                downloadStarted = true;
+                lastBytes = bytes;
+                lastT = t;
+                ema = 0;
+            }
+            else if (downloadStarted)
+            {
+                var dt = t - lastT;
+                if (dt > 0.05)
+                {
+                    var inst = Math.Max(0, bytes - lastBytes) / dt;
+                    ema = ema <= 0 ? inst : ema * 0.55 + inst * 0.45;
+                    lastBytes = bytes;
+                    lastT = t;
+                }
+            }
             try { await Dispatcher.InvokeAsync(() => ApplyInstallProgress(task, total, got, ema)); }
             catch { break; }
         }
@@ -246,13 +265,26 @@ public partial class MainWindow
         var resolve = task.Steps[0];
         var download = task.Steps[1];
         var finalize = task.Steps[2];
+
+        // 依赖树解析阶段（尚未取回任何 .tgz）：包总数还在增长，不能当分母；只报告"已发现 N 个依赖"。
+        if (fetched <= 0)
+        {
+            resolve.SetTitle(total > 0 ? $"解析依赖信息（已发现 {total} 个依赖）" : "解析依赖信息");
+            task.SpeedBps = 0;
+            task.RemainingCount = -1;
+            task.Recalculate();
+            RefreshTaskSummary();
+            return;
+        }
+
+        if (resolve.State != TaskStepState.Done)
+        {
+            resolve.SetTitle("解析依赖信息");
+            resolve.Complete();
+            download.Activate();
+        }
         if (total > 0)
         {
-            if (resolve.State != TaskStepState.Done)
-            {
-                resolve.Complete();
-                download.Activate();
-            }
             if (fetched >= total)
             {
                 if (download.State != TaskStepState.Done)
@@ -267,7 +299,10 @@ public partial class MainWindow
             }
         }
         task.SpeedBps = speedBps;
-        task.RemainingCount = total > 0 ? Math.Max(total - fetched, 0) : -1;
+        // 剩余文件在下载阶段只减不增；解析阶段不显示数字（RemainingCount = -1 → "…"）。
+        var remain = total > 0 ? Math.Max(total - fetched, 0) : -1;
+        if (remain >= 0 && task.RemainingCount >= 0) remain = Math.Min(remain, task.RemainingCount);
+        task.RemainingCount = remain;
         task.Recalculate();
         RefreshTaskSummary();
     }
