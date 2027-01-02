@@ -39,14 +39,10 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <RadioButton x:Name="NavHome" Content="首页" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="home" IsChecked="True" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavInstance" Content="版本" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="instance" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavHome" Content="启动" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="home" IsChecked="True" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavDownload" Content="下载" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="download" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavLogs" Content="日志" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="logs" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavTerminal" Content="终端" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="terminal" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavPlugins" Content="插件" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="plugins" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavSettings" Content="设置" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="settings" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavTools" Content="工具" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="tools" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavTools" Content="更多" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="tools" Checked="Nav_Checked"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">

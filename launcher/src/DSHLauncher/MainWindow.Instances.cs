@@ -596,19 +596,9 @@ public partial class MainWindow
 
     private void OpenVersionSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (PageVersionSettings == null) return;
-        PageHome.Visibility = Visibility.Collapsed;
-        PageInstance.Visibility = Visibility.Collapsed;
-        PageDownload.Visibility = Visibility.Collapsed;
-        PageLogs.Visibility = Visibility.Collapsed;
-        PageTerminal.Visibility = Visibility.Collapsed;
-        PagePlugins.Visibility = Visibility.Collapsed;
-        PageSettings.Visibility = Visibility.Collapsed;
-        PageTools.Visibility = Visibility.Collapsed;
-        PageVersionSettings.Visibility = Visibility.Visible;
-        _currentPage = PageVersionSettings;
+        if (PageVersionSettings == null || _activeInstance == null) return;
         EnterSubMode($"版本设置 - {_activeInstance.Name}");
-        AnimatePageIn(PageVersionSettings);
+        ShowPage("version", PageVersionSettings);
         UpdateInstanceDetailUi();
     }
 
@@ -652,7 +642,7 @@ public partial class MainWindow
 
     private void DeleteInstance_Click(object sender, RoutedEventArgs e) => DeleteSelectedInstance();
 
-    private void GoInstances_Click(object sender, RoutedEventArgs e) => NavInstance.IsChecked = true;
+    private void GoInstances_Click(object sender, RoutedEventArgs e) => ShowInstancesPage();
 
     private void InstanceNameBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
     {
