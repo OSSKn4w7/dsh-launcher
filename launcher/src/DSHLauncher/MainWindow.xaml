@@ -9,14 +9,14 @@
         Loaded="Window_Loaded" Closing="Window_Closing" SizeChanged="Window_SizeChanged">
     <Grid>
         <!-- PCL 风格：独立阴影层（不放内容上，避免 Effect 导致文字发糊）+ 圆角 6 窗口 -->
-        <Border Margin="8" CornerRadius="6" Background="{DynamicResource ColorBrush1}" Opacity="0.22">
+        <Border Margin="10" CornerRadius="8" Background="{DynamicResource ColorBrush1}" Opacity="0.30">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.35" Color="{DynamicResource ColorObject1}"/>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="2" Opacity="0.5" Color="{DynamicResource ColorObject1}"/>
             </Border.Effect>
         </Border>
-        <Border x:Name="RootBorder" Margin="8" CornerRadius="6" Background="{DynamicResource PageBg}" BorderBrush="{DynamicResource ColorBrush6}" BorderThickness="1">
+        <Border x:Name="RootBorder" Margin="10" CornerRadius="8" Background="{DynamicResource PageBg}" BorderBrush="{DynamicResource ColorBrush6}" BorderThickness="1">
             <Border.Clip>
-                <RectangleGeometry x:Name="RootClip" RadiusX="6" RadiusY="6"/>
+                <RectangleGeometry x:Name="RootClip" RadiusX="8" RadiusY="8"/>
             </Border.Clip>
             <Grid>
             <Grid.RowDefinitions>

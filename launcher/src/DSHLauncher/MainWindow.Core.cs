@@ -428,7 +428,10 @@ public partial class MainWindow : Window
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         if (RootClip != null && RootBorder != null)
+        {
             RootClip.Rect = new Rect(0, 0, RootBorder.ActualWidth, RootBorder.ActualHeight);
+            RootClip.RadiusX = 8; RootClip.RadiusY = 8;
+        }
     }
 
     private string? _resizeDir;
