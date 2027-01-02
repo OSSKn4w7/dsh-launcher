@@ -200,9 +200,6 @@ public partial class MainWindow : Window
         {
             SideInstanceNameText.Text = _activeInstance.Name;
             SideVersionText.Text = $"DSH v{_dshVersion}";
-            ChipApp.Text = $"安装目录  {_appDir}";
-            ChipHome.Text = $"数据  {_homeDir}";
-            ChipWorkspace.Text = $"工作区  {_workspaceDir}";
             InstAppText.Text = _appDir;
             InstHomeText.Text = _homeDir;
             InstWorkspaceText.Text = _workspaceDir;
@@ -276,7 +273,6 @@ public partial class MainWindow : Window
         CommandPreviewBox.Text = $"{env}{Environment.NewLine}cd \"{_workspaceDir}\"{Environment.NewLine}\"{_nodeExe}\" {BuildArguments()}";
         var label = $"{_activeInstance.Name} · {_config.Profile}";
         LogInstanceLabel.Text = label;
-        LogPageInstanceLabel.Text = label;
         if (LaunchSubText != null) LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
     }
 
@@ -291,12 +287,9 @@ public partial class MainWindow : Window
         {
             var line = $"[{DateTime.Now:HH:mm:ss}] {raw}";
             LogBox.AppendText(line + "\n");
-            LogPageBox.AppendText(line + "\n");
         }
         TrimLog(LogBox);
-        TrimLog(LogPageBox);
         if (AutoScrollCheck.IsChecked == true) LogBox.ScrollToEnd();
-        if (AutoScrollPageCheck.IsChecked == true) LogPageBox.ScrollToEnd();
     }
 
     private static void TrimLog(TextBox box)
@@ -336,14 +329,8 @@ public partial class MainWindow : Window
         SideStatusText.Foreground = running ? SuccessBrush : MutedBrush;
         SideStatusDot.Fill = running ? SuccessBrush : new SolidColorBrush(ThemeManager.Gray4.ToWpf());
 
-        StatusBadgeText.Text = running ? (adoptedRunning ? "运行中 · 接管" : "运行中") : "已停止";
-        StatusBadgeText.Foreground = running ? SuccessBrush : MutedBrush;
-        StatusBadge.Background = running ? RunningBg : StoppedBg;
-
-        StatusStateText.Text = running ? (adoptedRunning ? "运行中（插件重启接管）" : "运行中") : "已停止";
-        PidText.Text = running ? pid.ToString() : "—";
-        UptimeText.Text = running ? FormatUptime(DateTime.Now - startedAt) : "—";
-        UrlText.Text = url;
+        SideDetailText.Text = running ? $"PID {pid} · {FormatUptime(DateTime.Now - startedAt)}" : "";
+        SideUrlText.Text = running ? url : "";
 
         // PCL MyButton ColorType：运行中切换为 Red（#CE2111 边框文字 / 悬停 #FF4C4C / 背景 #80FBDDDD）
         PclAnim.SetColorType(MainActionButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
@@ -351,9 +338,8 @@ public partial class MainWindow : Window
         LaunchMainText.Foreground = new SolidColorBrush(running ? ThemeManager.RedDark : ThemeManager.C3);
         LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
 
-        PclAnim.SetColorType(HomeStartButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
-        HomeStartButton.Content = running ? "停止 DSH" : "启动 DSH";
         HomeRestartButton.IsEnabled = running;
+
         HomeOpenWebButton.IsEnabled = _webUrl != null;
         RefreshInstanceListUi();
     }
@@ -383,12 +369,12 @@ public partial class MainWindow : Window
                 TryAdoptExternalAsync(2, 400);
                 return;
             }
-            UptimeText.Text = FormatUptime(DateTime.Now - _adoptedStartedAt);
+            SideDetailText.Text = $"PID {_adoptedProc!.Id} · {FormatUptime(DateTime.Now - _adoptedStartedAt)}";
             return;
         }
         if (_proc != null)
         {
-            UptimeText.Text = FormatUptime(DateTime.Now - _startedAt);
+            SideDetailText.Text = $"PID {_proc!.Id} · {FormatUptime(DateTime.Now - _startedAt)}";
             return;
         }
     }
@@ -601,8 +587,6 @@ public partial class MainWindow : Window
         PageHome.Visibility = shown == PageHome ? Visibility.Visible : Visibility.Collapsed;
         PageInstance.Visibility = shown == PageInstance ? Visibility.Visible : Visibility.Collapsed;
         PageDownload.Visibility = shown == PageDownload ? Visibility.Visible : Visibility.Collapsed;
-        PageLogs.Visibility = shown == PageLogs ? Visibility.Visible : Visibility.Collapsed;
-        PageTerminal.Visibility = shown == PageTerminal ? Visibility.Visible : Visibility.Collapsed;
         PagePlugins.Visibility = shown == PagePlugins ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
         PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;

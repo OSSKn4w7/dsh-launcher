@@ -61,7 +61,7 @@ public partial class MainWindow
     {
         try
         {
-            var text = LogPageBox.Visibility == Visibility.Visible ? LogPageBox.Text : LogBox.Text;
+            var text = LogBox.Text;
             Clipboard.SetText(string.IsNullOrEmpty(text) ? "" : text);
             AppendLog("[日志] 已复制到剪贴板。");
         }
@@ -84,7 +84,7 @@ public partial class MainWindow
         {
             try
             {
-                var text = LogPageBox.Visibility == Visibility.Visible ? LogPageBox.Text : LogBox.Text;
+                var text = LogBox.Text;
                 File.WriteAllText(dlg.FileName, text, Encoding.UTF8);
                 AppendLog($"[日志] 已保存到 {dlg.FileName}");
             }
@@ -98,7 +98,6 @@ public partial class MainWindow
     private void ClearLog_Click(object sender, RoutedEventArgs e)
     {
         LogBox.Clear();
-        LogPageBox.Clear();
         AppendLog($"[日志] 显示已清空；完整日志文件保留在 {_logFile}");
     }
 
@@ -107,14 +106,12 @@ public partial class MainWindow
         UpdateUi();
         UpdateCommandPreview();
         if (AutoScrollCheck.IsChecked == true) LogBox.ScrollToEnd();
-        if (AutoScrollPageCheck.IsChecked == true) LogPageBox.ScrollToEnd();
         AppendLog("[刷新] 状态与界面已刷新。");
     }
 
     private void ScrollBottom_Click(object sender, RoutedEventArgs e)
     {
         LogBox.ScrollToEnd();
-        LogPageBox.ScrollToEnd();
     }
 
     private void SaveSettings_Click(object sender, RoutedEventArgs e)

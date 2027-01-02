@@ -99,6 +99,11 @@
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
                                 <Ellipse x:Name="SideStatusDot" Width="7" Height="7" Fill="{DynamicResource ColorBrushGray4}" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="SideStatusText" Text="已停止" FontSize="11.5" Foreground="{DynamicResource ColorBrushGray2}" Margin="5,0,0,0"/>
+                            </StackPanel>                            <TextBlock x:Name="SideDetailText" Text="" FontSize="11.5" Foreground="{DynamicResource ColorBrushGray3}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="SideUrlText" Text="" FontSize="11" Foreground="{DynamicResource AccentDark}" HorizontalAlignment="Center" Margin="0,2,0,0" MaxWidth="250" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                                <Button x:Name="HomeRestartButton" Content="重启" Height="28" Padding="12,0" Style="{StaticResource SecondaryButton}" Click="Restart_Click" IsEnabled="False"/>
+                                <Button x:Name="HomeOpenWebButton" Content="打开网页" Height="28" Padding="12,0" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="OpenWeb_Click" IsEnabled="False"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -117,7 +122,7 @@
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" x:Name="GoInstancesButton" Height="35" Content="版本管理" Style="{StaticResource SecondaryButton}" Click="GoInstances_Click"/>
+                            <Button Grid.Column="0" x:Name="GoInstancesButton" Height="35" Content="版本选择" Style="{StaticResource SecondaryButton}" Click="GoInstances_Click"/>
                             <Button Grid.Column="2" x:Name="GoSettingsButton" Height="35" Content="版本设置" Style="{StaticResource SecondaryButton}" Click="GoSettings_Click"/>
                         </Grid>
                     </Grid>
@@ -127,94 +132,96 @@
                 <Grid Grid.Column="1">
                     <Grid x:Name="PageHost" Background="{DynamicResource ColorBrushPageBg}">
 
-                        <!-- ===== PAGE: HOME ===== -->
-                        <ScrollViewer x:Name="PageHome" VerticalScrollBarVisibility="Auto" Padding="0">
-                            <StackPanel Margin="20,20,20,20">
-                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="版本状态" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <Border x:Name="StatusBadge" HorizontalAlignment="Right" CornerRadius="10" Background="{DynamicResource ColorBrush8}" Padding="10,4">
-                                                <TextBlock x:Name="StatusBadgeText" Text="已停止" FontSize="12" Foreground="{DynamicResource ColorBrushGray2}"/>
-                                            </Border>
-                                        </Grid>
-                                        <Grid Margin="0,16,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="1.4*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="状态" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                                                <TextBlock x:Name="StatusStateText" Text="已停止" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="进程 PID" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                                                <TextBlock x:Name="PidText" Text="—" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock Text="运行时长" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                                                <TextBlock x:Name="UptimeText" Text="—" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="3">
-                                                <TextBlock Text="网页地址" FontSize="11.5" Foreground="{DynamicResource TextSecondary}"/>
-                                                <TextBlock x:Name="UrlText" Text="—" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentDark}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                                            </StackPanel>
-                                        </Grid>
-                                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                            <Button x:Name="HomeStartButton" Content="启动 DSH" Style="{StaticResource PrimaryButton}" Click="StartStop_Click"/>
-                                            <Button x:Name="HomeRestartButton" Content="重启" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="Restart_Click" IsEnabled="False"/>
-                                            <Button x:Name="HomeOpenWebButton" Content="打开网页界面" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="OpenWeb_Click" IsEnabled="False"/>
-                                            <Button Content="打开工作区" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="OpenWorkspace_Click"/>
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Border>
+                                                <!-- ===== PAGE: HOME（启动页） ===== -->
+                        <Grid x:Name="PageHome" Margin="20,20,20,20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
 
-                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                    <StackPanel>
-                                        <TextBlock Text="欢迎回来" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
-                                        <TextBlock Margin="0,8,0,0" FontSize="13" Foreground="{DynamicResource ColorBrush1}" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="欢迎使用 DSH Launcher。在这里可以像游戏启动器管理版本一样管理多个相互隔离的 DSH 版本：每个版本使用独立的目录（包含自己的 DSH 程序、DSH_HOME、工作区与版本配置），可分别登录账号、安装插件和保存会话。启动后可在本页查看状态与实时日志、停止或重启版本，并快速打开网页界面。"/>
-                                        <WrapPanel Margin="0,12,0,0">
-                                            <Border Background="{DynamicResource ColorBrush8}" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipApp" Text="安装目录" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
-                                            </Border>
-                                            <Border Background="{DynamicResource ColorBrush8}" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipHome" Text="数据目录" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
-                                            </Border>
-                                            <Border Background="{DynamicResource ColorBrush8}" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
-                                                <TextBlock x:Name="ChipWorkspace" Text="工作区" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
-                                            </Border>
-                                        </WrapPanel>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel>
-                                        <Grid>
+                            <!-- 运行日志 -->
+                            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="18,14" Margin="0,0,0,14">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="运行日志" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <Border Background="{DynamicResource ColorBrush8}" CornerRadius="7" Padding="10,5" Margin="0,0,8,0">
-                                                    <TextBlock x:Name="LogInstanceLabel" Text="web · DSH 实例" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
-                                                </Border>
-                                                <CheckBox x:Name="AutoScrollCheck" Content="自动滚动" IsChecked="True" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource ColorBrush1}"/>
-                                                <Button Content="复制" Style="{StaticResource ToolButton}" Click="CopyLog_Click" ToolTip="复制全部日志"/>
-                                                <Button Content="保存" Style="{StaticResource ToolButton}" Click="SaveLog_Click" ToolTip="另存日志文件"/>
-                                                <Button Content="日志目录" Style="{StaticResource ToolButton}" Click="OpenLogs_Click"/>
-                                                <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearLog_Click"/>
-                                                <Button Content="刷新" Style="{StaticResource ToolButton}" Click="RefreshLog_Click"/>
-                                            </StackPanel>
-                                        </Grid>
-                                        <Border Margin="0,12,0,0" CornerRadius="8" Background="{DynamicResource LogBg}" Height="310">
-                                            <TextBox x:Name="LogBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 DSH ...&#x0a;"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
+                                            <Border Background="{DynamicResource ColorBrush8}" CornerRadius="7" Padding="10,5" Margin="12,0,0,0">
+                                                <TextBlock x:Name="LogInstanceLabel" Text="web · DSH 实例" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <CheckBox x:Name="AutoScrollCheck" Content="自动滚动" IsChecked="True" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource ColorBrush1}"/>
+                                            <Button Content="复制" Style="{StaticResource ToolButton}" Click="CopyLog_Click" ToolTip="复制全部日志"/>
+                                            <Button Content="保存" Style="{StaticResource ToolButton}" Click="SaveLog_Click" ToolTip="另存日志文件"/>
+                                            <Button Content="日志目录" Style="{StaticResource ToolButton}" Click="OpenLogs_Click"/>
+                                            <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearLog_Click"/>
+                                            <Button Content="刷新" Style="{StaticResource ToolButton}" Click="RefreshLog_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Grid.Row="1" Margin="0,12,0,0" CornerRadius="8" Background="{DynamicResource LogBg}">
+                                        <TextBox x:Name="LogBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 DSH ...&#x0a;"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
 
-                                                <!-- ===== PAGE: INSTANCE / PCL 风格版本选择 ===== -->
+                            <!-- 隔离终端 -->
+                            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14,12">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBlock Text="隔离终端" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                                            <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
+                                                <TextBlock Text="仅作用于当前实例" FontSize="12" Foreground="{StaticResource Success}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Content="复制输出" Style="{StaticResource ToolButton}" Click="CopyTerminal_Click"/>
+                                            <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearTerminal_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Border Grid.Row="1" Margin="0,10,0,8" CornerRadius="8" Background="#0F1B2D" Height="110">
+                                        <TextBox x:Name="TerminalOutput" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="#DCE8FF"
+                                                 Background="Transparent" BorderThickness="0" Padding="10" IsReadOnly="True" AcceptsReturn="True"
+                                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
+                                    </Border>
+                                    <WrapPanel Grid.Row="2" Margin="0,0,0,4">
+                                        <Button Content="插件列表" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web list" Click="TerminalQuickFill_Click" ToolTip="填入命令，按 Enter 运行"/>
+                                        <Button Content="安装插件…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web add " Click="TerminalQuickFill_Click"/>
+                                        <Button Content="卸载插件…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web remove " Click="TerminalQuickFill_Click"/>
+                                        <Button Content="更新依赖…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web update " Click="TerminalQuickFill_Click"/>
+                                        <Button Content="dsh --version" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh --version" Click="TerminalQuickRun_Click"/>
+                                        <Button Content="dsh --help" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh --help" Click="TerminalQuickRun_Click"/>
+                                    </WrapPanel>
+                                    <Grid Grid.Row="3" Margin="0,4,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" x:Name="TerminalPromptText" Text="workspace&gt;" FontFamily="{StaticResource MonoFont}"
+                                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentDark}" VerticalAlignment="Center"
+                                                   Margin="2,0,8,0" MaxWidth="300" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                                        <TextBox Grid.Column="1" x:Name="TerminalInput" Style="{StaticResource FieldBox}" FontFamily="{StaticResource MonoFont}"
+                                                 FontSize="13" KeyDown="TerminalInput_KeyDown"/>
+                                        <Button Grid.Column="2" x:Name="TerminalRunButton" Content="运行" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="RunTerminal_Click"/>
+                                        <Button Grid.Column="3" x:Name="TerminalStopButton" Content="停止" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="StopTerminal_Click" IsEnabled="False"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </Grid>
+<!-- ===== PAGE: INSTANCE / PCL 风格版本选择 ===== -->
                         <Grid x:Name="PageInstance" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="230"/>
@@ -595,97 +602,6 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </Grid>
-                        </Grid>
-
-                        <!-- ===== PAGE: LOGS ===== -->
-                        <Grid x:Name="PageLogs" Visibility="Collapsed" Margin="20,20,20,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,14" Padding="18,14">
-                                <Grid>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="运行日志（完整）" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                        <Border Background="{DynamicResource ColorBrush8}" CornerRadius="7" Padding="10,5" Margin="12,0,0,0">
-                                            <TextBlock x:Name="LogPageInstanceLabel" Text="web · DSH 实例" FontSize="12" Foreground="{DynamicResource ColorBrush1}"/>
-                                        </Border>
-                                    </StackPanel>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <CheckBox x:Name="AutoScrollPageCheck" Content="自动滚动" IsChecked="True" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource ColorBrush1}"/>
-                                        <Button Content="复制" Style="{StaticResource ToolButton}" Click="CopyLog_Click"/>
-                                        <Button Content="保存" Style="{StaticResource ToolButton}" Click="SaveLog_Click"/>
-                                        <Button Content="日志目录" Style="{StaticResource ToolButton}" Click="OpenLogs_Click"/>
-                                        <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearLog_Click"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="10">
-                                <TextBox x:Name="LogPageBox" Style="{StaticResource LogBox}" Text="[就绪] 等待启动 DSH ...&#x0a;"/>
-                            </Border>
-                        </Grid>
-
-                        <!-- ===== PAGE: TERMINAL ===== -->
-                        <Grid x:Name="PageTerminal" Visibility="Collapsed" Margin="20,20,20,20">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,14" Padding="18,16">
-                                <StackPanel>
-                                    <Grid>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="隔离终端" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <Border Background="#E8F7EF" CornerRadius="10" Padding="10,4" Margin="12,0,0,0">
-                                                <TextBlock Text="仅作用于当前实例" FontSize="12" Foreground="{StaticResource Success}"/>
-                                            </Border>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                            <Button Content="复制输出" Style="{StaticResource ToolButton}" Click="CopyTerminal_Click"/>
-                                            <Button Content="清空" Style="{StaticResource ToolButton}" Click="ClearTerminal_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" LineHeight="19"
-                                               Text="这里的命令会自动使用当前实例的隔离环境：DSH_HOME 指向当前实例的 home，并把当前实例绑定版本的 node_modules\.bin 放到 PATH 最前。dsh / pnpm 只作用于当前实例，不依赖全局安装的 dsh 与默认 ~/.dsh。Enter 运行，↑/↓ 翻历史，支持 cd / pwd / clear。"/>
-                                    <WrapPanel Margin="0,10,0,0">
-                                        <Button Content="插件列表" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web list" Click="TerminalQuickFill_Click" ToolTip="填入命令，按 Enter 运行"/>
-                                        <Button Content="安装插件…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web add " Click="TerminalQuickFill_Click"/>
-                                        <Button Content="卸载插件…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web remove " Click="TerminalQuickFill_Click"/>
-                                        <Button Content="更新依赖…" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh plugin --profile web update " Click="TerminalQuickFill_Click"/>
-                                        <Button Content="dsh --version" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh --version" Click="TerminalQuickRun_Click"/>
-                                        <Button Content="dsh --help" Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="dsh --help" Click="TerminalQuickRun_Click"/>
-                                    </WrapPanel>
-                                </StackPanel>
-                            </Border>
-                            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-                                    <Border Grid.Row="0" CornerRadius="8" Background="#0F1B2D">
-                                        <TextBox x:Name="TerminalOutput" FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="#DCE8FF"
-                                                 Background="Transparent" BorderThickness="0" Padding="12" IsReadOnly="True" AcceptsReturn="True"
-                                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"/>
-                                    </Border>
-                                    <Grid Grid.Row="1" Margin="0,10,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" x:Name="TerminalPromptText" Text="workspace&gt;" FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentDark}" VerticalAlignment="Center"
-                                                   Margin="2,0,8,0" MaxWidth="300" TextTrimming="CharacterEllipsis"
-                                                   ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                                        <TextBox Grid.Column="1" x:Name="TerminalInput" Style="{StaticResource FieldBox}" FontFamily="{StaticResource MonoFont}"
-                                                 FontSize="13" KeyDown="TerminalInput_KeyDown"/>
-                                        <Button Grid.Column="2" x:Name="TerminalRunButton" Content="运行" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="RunTerminal_Click"/>
-                                        <Button Grid.Column="3" x:Name="TerminalStopButton" Content="停止" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="StopTerminal_Click" IsEnabled="False"/>
-                                    </Grid>
-                                </Grid>
-                            </Border>
                         </Grid>
 
                         <!-- ===== PAGE: PLUGINS ===== -->
