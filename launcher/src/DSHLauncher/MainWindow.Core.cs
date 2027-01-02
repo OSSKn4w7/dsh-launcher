@@ -395,10 +395,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.6.0 · DSH 版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 3.0.0 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前版本: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.6.0 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 3.0.0 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else

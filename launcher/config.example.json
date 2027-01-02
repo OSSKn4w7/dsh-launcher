@@ -5,5 +5,8 @@
   "Proxy": "",
   "AutoOpen": true,
   "StopOnClose": true,
-  "ShortcutPromptShown": false
+  "ShortcutPromptShown": false,
+  "UiLauncherTheme": 0,
+  "UiAppearance": 0,
+  "UiBackgroundGradient": true
 }

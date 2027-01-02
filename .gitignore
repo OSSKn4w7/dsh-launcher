@@ -12,15 +12,18 @@
 /launcher/logs/
 /launcher/cache/
 /launcher/publish/
+/launcher/publish*/
 /launcher/src/**/bin/
 /launcher/src/**/obj/
 *.exe
 *.exe.old
+*.exe.*
 *.dll
 *.pdb
 *.user
 
 # ===== 个人文档与本地记录（仅保留在本地，不随仓库发布）=====
+/docs/
 /交接文档.md
 /开发记录.md
 /使用说明.txt

@@ -4,13 +4,16 @@
     {
       "Id": "default",
       "Name": "默认实例",
+      "Description": "",
       "Dir": ".",
       "Profile": "web",
       "Port": "0",
       "ExtraArgs": "",
       "AutoOpen": true,
       "Favorite": true,
-      "CreatedAt": "2027-01-01 00:00:00"
+      "CreatedAt": "2027-01-01 00:00:00",
+      "VersionDir": "app",
+      "DshVersion": ""
     }
   ]
 }
