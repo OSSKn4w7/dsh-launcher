@@ -520,77 +520,82 @@ public partial class MainWindow : Window
         WriteLogFile("launcher", "DSH Launcher NEO closed");
     }
 
-    // ===== PCL MyPageRight 页面切换动画：卡片依次淡入 + Y -16→-11→0（EaseOutBack）+ 横向 10→0 =====
+    // ===== PCL MyPageRight 页面切换动画（参数直取 PCL 2.14.0.0：MyPageRight.TriggerEnterAnimation / TriggerExitAnimation）=====
     private FrameworkElement? _currentPage;
     private int _navGeneration;
 
-    private static IEnumerable<FrameworkElement> GetPageAnimChildren(FrameworkElement page)
+    private static List<FrameworkElement> GetAllAnimControls(FrameworkElement root, bool ignoreInvisibility = false)
     {
-        FrameworkElement host = page is ScrollViewer sv && sv.Content is FrameworkElement c ? c : page;
-        if (host is Panel panel) return panel.Children.OfType<FrameworkElement>();
-        return Enumerable.Empty<FrameworkElement>();
+        var list = new List<FrameworkElement>();
+        CollectAnimControls(root, list, ignoreInvisibility);
+        return list;
     }
 
-    private static TranslateTransform EnsureTranslate(FrameworkElement el)
+    // 对应 PCL MyPageRight._GetAllAnimControls：卡片/按钮/文本块是叶子（整体做动画，不再下钻）
+    private static void CollectAnimControls(FrameworkElement el, List<FrameworkElement> list, bool ignoreInvisibility)
     {
-        if (el.RenderTransform is TranslateTransform tt && !tt.IsFrozen) return tt;
-        tt = new TranslateTransform(0, 0);
-        el.RenderTransform = tt;
-        return tt;
+        if (!ignoreInvisibility && el.Visibility == Visibility.Collapsed) return;
+        if (el is TextBlock || el is System.Windows.Controls.Primitives.ButtonBase || el is Border) { list.Add(el); return; }
+        if (el is ContentControl cc)
+        {
+            if (cc.Content is FrameworkElement fe) CollectAnimControls(fe, list, ignoreInvisibility);
+            return;
+        }
+        if (el is Panel p)
+        {
+            foreach (FrameworkElement c in p.Children) CollectAnimControls(c, list, ignoreInvisibility);
+            return;
+        }
+        if (el is Decorator d && d.Child is FrameworkElement ch) CollectAnimControls(ch, list, ignoreInvisibility);
     }
 
+    /// <summary>PCL TriggerEnterAnimation：Opacity 0→1(100ms, EaseOutFluent Weak) + Y -16→-11(250ms, EaseOutFluent) →0(350ms, EaseOutBack)，每个控件延迟 +25ms。
+    /// 未移植：滚动条横向位移动画（PCL 平移的是自绘 MyScrollBar；DSH 用原生 ScrollViewer，没有独立滚动条对象可平移）。</summary>
     private void AnimatePageIn(FrameworkElement? page)
     {
         if (page == null) return;
-        var easeOut = PclAnim.EaseOutFluent();
-        var easeBack = PclAnim.EaseOutBack();
+        page.Visibility = Visibility.Visible;
+        var controls = GetAllAnimControls(page, ignoreInvisibility: true);
+        foreach (var c in controls) c.IsHitTestVisible = true;
+
+        var list = new List<PclAniData>();
         var delay = 0;
-        foreach (var c in GetPageAnimChildren(page).Where(k => k.Visibility == Visibility.Visible).Take(10).ToList())
+        foreach (var c in controls.Where(k => k.Visibility == Visibility.Visible))
         {
-            c.Opacity = 0;
-            var tt = EnsureTranslate(c);
-            tt.X = 0;
-            tt.Y = -16;
-            var begin = TimeSpan.FromMilliseconds(delay);
-            c.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(100)) { BeginTime = begin, EasingFunction = easeOut });
-            // PCL MyPageRight：Y -16 →(+5/250ms) -11 →(+11/350ms EaseOutBack) 0，总时长 600ms
-            var move = new DoubleAnimationUsingKeyFrames { BeginTime = begin };
-            move.KeyFrames.Add(new LinearDoubleKeyFrame(-16, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            move.KeyFrames.Add(new EasingDoubleKeyFrame(-11, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(250)), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
-            move.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(600)), easeBack));
-            tt.BeginAnimation(TranslateTransform.YProperty, move);
+            PclAni.Prepare(c, 0, 0, -16);
+            list.Add(new PclAniData { Element = c, Kind = PclAniKind.Opacity, Delta = 1, Duration = 100, Delay = delay, Ease = PclAnim.EaseOutFluent(2) });
+            list.Add(new PclAniData { Element = c, Kind = PclAniKind.TranslateY, Delta = 5, Duration = 250, Delay = delay, Ease = PclAnim.EaseOutFluent() });
+            list.Add(new PclAniData { Element = c, Kind = PclAniKind.TranslateY, Delta = 11, Duration = 350, Delay = delay, Ease = PclAnim.EaseOutBack() });
             delay += 25;
         }
-        if (page is ScrollViewer { Content: FrameworkElement host })
-        {
-            var ht = EnsureTranslate(host);
-            ht.X = 10;
-            ht.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(350)) { EasingFunction = easeOut });
-        }
+        PclAni.AniStart(list, "PageRight PageChange " + _navGeneration);
     }
 
+    /// <summary>PCL TriggerExitAnimation：每个控件 Opacity -1 / Y -6 各 70ms，延迟 +15ms；全部结束后 Collapsed 再回调。</summary>
     private void AnimatePageOut(FrameworkElement page, Action onDone)
     {
-        var kids = GetPageAnimChildren(page).Where(k => k.Visibility == Visibility.Visible).Take(10).ToList();
+        var controls = GetAllAnimControls(page);
+        var list = new List<PclAniData>();
         var delay = 0;
-        foreach (var c in kids)
+        foreach (var c in controls)
         {
-            var tt = EnsureTranslate(c);
-            var begin = TimeSpan.FromMilliseconds(delay);
-            c.BeginAnimation(OpacityProperty, new DoubleAnimation(c.Opacity, 0, TimeSpan.FromMilliseconds(70)) { BeginTime = begin });
-            tt.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(tt.Y, -6, TimeSpan.FromMilliseconds(70)) { BeginTime = begin });
+            c.IsHitTestVisible = false;
+            list.Add(new PclAniData { Element = c, Kind = PclAniKind.Opacity, Delta = -1, Duration = 70, Delay = delay });
+            list.Add(new PclAniData { Element = c, Kind = PclAniKind.TranslateY, Delta = -6, Duration = 70, Delay = delay });
             delay += 15;
         }
-        var total = kids.Count == 0 ? 1 : delay + 70;
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(1, total)) };
-        timer.Tick += (_, _) =>
+        list.Add(new PclAniData
         {
-            timer.Stop();
-            onDone();
-        };
-        timer.Start();
+            Kind = PclAniKind.Code,
+            After = true,
+            Code = () =>
+            {
+                page.Visibility = Visibility.Collapsed;
+                onDone();
+            }
+        });
+        PclAni.AniStart(list, "PageRight PageChange " + _navGeneration + " Out");
     }
-
     private void SwitchPage(string tag, FrameworkElement shown)
     {
         PageHome.Visibility = shown == PageHome ? Visibility.Visible : Visibility.Collapsed;
