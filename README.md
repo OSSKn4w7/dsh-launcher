@@ -198,7 +198,7 @@ py -3.12 .\launcher\tools\make_icon.py
 
 ## 版本历史
 
-各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.5.1**。
+各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.5.2**。
 
 ## 许可证
 

@@ -173,7 +173,7 @@ public partial class MainWindow
         }
     }
 
-    private async void InstallVersion_Click(object sender, RoutedEventArgs e)
+    private void InstallVersion_Click(object sender, RoutedEventArgs e)
     {
         if (_versionInstalling) return;
         var spec = (InstallVersionBox.Text ?? "").Trim();
@@ -188,12 +188,22 @@ public partial class MainWindow
             return;
         }
 
+        // PCL 风格：先弹出「输入版本名称」窗口，确认后再开始安装
+        ShowPclInputModal("输入版本名称", $"dsh {spec}", name =>
+        {
+            _ = InstallVersionWithNameAsync(spec, name);
+        });
+    }
+
+    private async Task InstallVersionWithNameAsync(string spec, string versionName)
+    {
+        if (_versionInstalling) return;
         _versionInstalling = true;
         InstallVersionButton.IsEnabled = false;
         try
         {
             AppendVersionLog($"[版本] 开始创建新的独立版本目录并安装 @deepseek-ai/dsh@{spec} ...");
-            var (ok, entry) = await CreateSelfContainedVersionAsync("", spec, AppendVersionLog);
+            var (ok, entry) = await CreateSelfContainedVersionAsync(versionName, spec, AppendVersionLog);
             if (!ok || entry == null)
             {
                 AppendVersionLog("[失败] 独立版本创建未完成，详情见上方输出。");

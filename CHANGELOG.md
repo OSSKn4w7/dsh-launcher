@@ -2,6 +2,19 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.5.2 — 2027-01-02
+
+[Release v2.5.2](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.5.2)
+
+- 下载页对齐 PCL 交互：
+  - 点击版本行不再直接安装，先弹出 PCL 风格「输入版本名称」应用内弹窗（蓝色标题 + 输入框 + 确定/取消，默认名称为 `dsh <版本>`，支持 Enter 确认 / Esc 取消），确认后才创建独立版本目录并安装；
+  - 版本设置页「新建独立版本」同样先弹出「输入版本名称」窗口；
+  - 「最新版本」卡片增加高亮蓝边框与浅蓝底，接近 PCL 下载页样式。
+- 修复删除版本时启动器卡死（未响应）：版本目录包含完整 `dsh\node_modules`，原实现在 UI 线程同步 `Directory.Delete` 导致界面冻结；现改为后台线程递归删除（清除只读属性 + 3 次重试），删除期间记录日志并阻止其他操作。
+- 版本号 2.5.2。
+
+**附件**：`DSH-Launcher.exe` — 71,858,214 字节，SHA-256 `2EA7AC409A7BC06D7CE46381A86614580BDCEE30311C9199E3EF47B223483358`
+
 ## v2.5.1 — 2027-01-02
 
 [Release v2.5.1](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.5.1)

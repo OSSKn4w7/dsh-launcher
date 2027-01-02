@@ -421,11 +421,11 @@ public partial class MainWindow
         AppendLog($"[实例] 「{_activeInstance.Name}」{( _activeInstance.Favorite ? "已加入收藏" : "已取消收藏")}。");
     }
 
-    private void DeleteSelectedInstance()
+    private async void DeleteSelectedInstance()
     {
         if (IsRunning)
         {
-            AppendLog("[实例] 当前有实例正在运行，请先停止后再删除。");
+            AppendLog("[实例] 当前有版本正在运行，请先停止后再删除。");
             return;
         }
         if (_versionCreating || _pluginBusy || _contractAutoInstalling)
@@ -460,14 +460,22 @@ public partial class MainWindow
         if (confirm != MessageBoxResult.Yes) return;
 
         var name = _activeInstance.Name;
+        _versionCreating = true;
         try
         {
-            Directory.Delete(full, true);
+            AppendLog($"[版本] 正在删除版本目录（含 node_modules，可能需要几秒）：{full}");
+            // 版本目录包含完整 dsh\node_modules，必须在后台线程递归删除，避免界面“未响应”
+            await Task.Run(() => DeleteDirectoryRobust(full));
+            AppendLog($"[版本] 版本目录已删除：{full}");
         }
         catch (Exception ex)
         {
-            AppendLog($"[实例] 删除失败: {ex.Message}");
+            AppendLog($"[版本] 删除版本目录失败: {ex.Message}");
             return;
+        }
+        finally
+        {
+            _versionCreating = false;
         }
 
         _registry.Instances.Remove(_activeInstance);
@@ -476,11 +484,50 @@ public partial class MainWindow
         ApplyActiveInstancePaths();
         ApplyActiveVersion();
         LoadActiveInstanceSettings();
+        SaveRegistry();
         SaveConfig();
         _termCwd = _workspaceDir;
         UpdateTerminalPrompt();
         LoadSettingsToUi();
-        AppendLog($"[实例] 已删除实例「{name}」并切换到「{_activeInstance.Name}」");
+        AppendLog($"[版本] 已删除版本「{name}」并切换到「{_activeInstance.Name}」");
+        _ = EnsureContractPluginInstalledAsync();
+    }
+
+    /// <summary>递归删除目录：清除只读属性并带重试，供后台线程调用。</summary>
+    private static void DeleteDirectoryRobust(string dir)
+    {
+        if (!Directory.Exists(dir)) return;
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var attr = File.GetAttributes(file);
+                    if ((attr & FileAttributes.ReadOnly) != 0)
+                        File.SetAttributes(file, attr & ~FileAttributes.ReadOnly);
+                }
+                catch { /* best effort */ }
+            }
+        }
+        catch { /* best effort; Directory.Delete will report real failure */ }
+
+        Exception? last = null;
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                if (!Directory.Exists(dir)) return;
+                Directory.Delete(dir, true);
+                return;
+            }
+            catch (Exception ex)
+            {
+                last = ex;
+                Thread.Sleep(300 * (attempt + 1));
+            }
+        }
+        if (last != null) throw last;
     }
 
     private void RefreshInstanceListUi()

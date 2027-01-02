@@ -332,7 +332,7 @@ public partial class MainWindow
         if (DownloadStatusText != null) DownloadStatusText.Text = text;
     }
 
-    private async void DownloadVersionRow_Click(object sender, RoutedEventArgs e)
+    private void DownloadVersionRow_Click(object sender, RoutedEventArgs e)
     {
         if (_downloadBusy || _versionCreating) return;
         if (sender is not Button btn || btn.Tag is not DshVersionInfo info) return;
@@ -355,13 +355,26 @@ public partial class MainWindow
             return;
         }
 
+        // PCL 风格：点击版本行后先弹出「输入版本名称」窗口，确认后再开始下载/安装
+        var version = info.Version;
+        var defaultName = string.IsNullOrWhiteSpace(DownloadInstanceNameBox?.Text)
+            ? $"dsh {version}"
+            : DownloadInstanceNameBox!.Text.Trim();
+        ShowPclInputModal("输入版本名称", defaultName, name =>
+        {
+            _ = InstallDownloadVersionAsync(info, name);
+        });
+    }
+
+    private async Task InstallDownloadVersionAsync(DshVersionInfo info, string versionName)
+    {
+        if (_downloadBusy || _versionCreating) return;
         var version = info.Version;
         _downloadBusy = true;
         try
         {
             SetDownloadStatus($"正在创建独立版本目录并安装 @deepseek-ai/dsh@{version} ...");
-            var name = DownloadInstanceNameBox?.Text?.Trim() ?? "";
-            var (ok, entry) = await CreateSelfContainedVersionAsync(name, version, msg =>
+            var (ok, entry) = await CreateSelfContainedVersionAsync(versionName, version, msg =>
             {
                 WriteLogFile("download", msg);
                 if (msg.StartsWith("[安装]") || msg.StartsWith("[完成]") || msg.StartsWith("[失败]") || msg.StartsWith("[超时]"))

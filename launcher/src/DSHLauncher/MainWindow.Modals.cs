@@ -21,6 +21,8 @@ public partial class MainWindow
         }
         ModalTitle.Text = title;
         ModalMessage.Text = message;
+        ModalMessage.Visibility = Visibility.Visible;
+        if (ModalInputBox != null) ModalInputBox.Visibility = Visibility.Collapsed;
         ModalPrimaryButton.Content = primaryText;
         _modalPrimaryAction = primaryAction;
         _modalSecondaryAction = secondaryAction;
@@ -43,6 +45,50 @@ public partial class MainWindow
             var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
             sc.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
             sc.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.96, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+        }
+    }
+
+    /// <summary>PCL 风格输入弹窗：蓝色标题 + 输入框 + 确定/取消（用于下载前输入版本名称）。</summary>
+    private void ShowPclInputModal(string title, string defaultValue, Action<string> onConfirm, Action? onCancel = null)
+    {
+        if (ModalOverlay == null)
+        {
+            onConfirm(defaultValue);
+            return;
+        }
+        ShowPclModal(title, "", "确定", null, "取消", () =>
+        {
+            ClosePclModal();
+            onCancel?.Invoke();
+        });
+        ModalMessage.Visibility = Visibility.Collapsed;
+        ModalInputBox.Visibility = Visibility.Visible;
+        ModalInputBox.Text = defaultValue ?? "";
+        _modalPrimaryAction = () =>
+        {
+            var value = (ModalInputBox.Text ?? "").Trim();
+            if (value.Length == 0) value = defaultValue ?? "";
+            ClosePclModal();
+            onConfirm(value);
+        };
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            ModalInputBox.Focus();
+            ModalInputBox.SelectAll();
+        }), System.Windows.Threading.DispatcherPriority.Input);
+    }
+
+    private void ModalInputBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter)
+        {
+            e.Handled = true;
+            ModalPrimary_Click(sender, e);
+        }
+        else if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            e.Handled = true;
+            ModalSecondary_Click(sender, e);
         }
     }
 

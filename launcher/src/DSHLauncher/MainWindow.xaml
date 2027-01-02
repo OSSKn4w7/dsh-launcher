@@ -535,7 +535,7 @@
                                 </Border>
                                 <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
                                     <StackPanel>
-                                        <Border x:Name="DlLatestCard" Style="{StaticResource Card}" Margin="0,0,0,12">
+                                        <Border x:Name="DlLatestCard" Style="{StaticResource Card}" Margin="0,0,0,12" Background="#F5FAFF" BorderBrush="#8CC0FF" BorderThickness="1.5">
                                             <StackPanel>
                                                 <TextBlock Text="最新版本" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                                 <StackPanel x:Name="DownloadLatestPanel" Margin="0,6,0,0"/>
@@ -913,7 +913,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.5.1 · 多版本管理（像游戏启动器一样管理多个相互隔离的 DSH 版本：每个版本拥有独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、DSH_HOME（home\）、workspace\ 与 version.json）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件自动安装（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.5.2 · 多版本管理（像游戏启动器一样管理多个相互隔离的 DSH 版本：每个版本拥有独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、DSH_HOME（home\）、workspace\ 与 version.json）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件自动安装（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -932,6 +932,7 @@
                         <StackPanel>
                             <TextBlock x:Name="ModalTitle" Text="提示" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                             <TextBlock x:Name="ModalMessage" Text="" FontSize="13" Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap" LineHeight="21" Margin="0,10,0,0"/>
+                            <TextBox x:Name="ModalInputBox" Style="{StaticResource FieldBox}" Margin="0,12,0,0" Height="36" FontSize="14" Visibility="Collapsed" KeyDown="ModalInputBox_KeyDown"/>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
                                 <Button x:Name="ModalSecondaryButton" Content="取消" Style="{StaticResource SecondaryButton}" MinWidth="76" Click="ModalSecondary_Click" Visibility="Collapsed"/>
                                 <Button x:Name="ModalPrimaryButton" Content="确定" Style="{StaticResource PrimaryButton}" MinWidth="76" Margin="8,0,0,0" Click="ModalPrimary_Click"/>
