@@ -650,42 +650,42 @@
 
 
 
-<!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
+<!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类栏 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
                         <Grid x:Name="PageDownload" Visibility="Collapsed" Margin="0">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="20,20,20,10" Padding="15,12">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
-                                    <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
-                                    <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
-                                </Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- 下载页自己的左侧分类栏（不属于启动侧栏） -->
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                                <StackPanel>
+                                    <TextBlock Text="版本分类" FontSize="13" Foreground="{DynamicResource ColorBrushGray3}" Margin="18,18,12,10"/>
+                                    <RadioButton x:Name="DlCatAll" Content="全部版本" Style="{StaticResource PclSideNavRadio}" GroupName="DlCat" Tag="all" IsChecked="True" Checked="DownloadCategory_Changed"/>
+                                    <RadioButton x:Name="DlCatRelease" Content="正式版" Style="{StaticResource PclSideNavRadio}" GroupName="DlCat" Tag="release" Checked="DownloadCategory_Changed"/>
+                                    <RadioButton x:Name="DlCatPreview" Content="预览版" Style="{StaticResource PclSideNavRadio}" GroupName="DlCat" Tag="preview" Checked="DownloadCategory_Changed"/>
+                                    <RadioButton x:Name="DlCatInstalled" Content="已安装" Style="{StaticResource PclSideNavRadio}" GroupName="DlCat" Tag="installed" Checked="DownloadCategory_Changed"/>
+                                    <TextBlock x:Name="DownloadStatusText" Text="正在准备版本列表…" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="18,14,12,4" LineHeight="18"/>
+                                </StackPanel>
                             </Border>
-                            <Grid Grid.Row="1" Margin="20,0,20,20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="150"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="8" VerticalAlignment="Top">
-                                    <StackPanel>
-                                        <TextBlock Text="版本分类" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="8,4,0,8"/>
-                                        <RadioButton x:Name="DlCatAll" Content="全部版本" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="all" IsChecked="True" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatRelease" Content="正式版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="release" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatPreview" Content="预览版" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="preview" Checked="DownloadCategory_Changed"/>
-                                        <RadioButton x:Name="DlCatInstalled" Content="已安装" Style="{StaticResource DownloadCategoryRadio}" GroupName="DlCat" Tag="installed" Checked="DownloadCategory_Changed"/>
-                                        <TextBlock x:Name="DownloadStatusText" Text="正在准备版本列表…" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="8,14,4,4" LineHeight="18"/>
-                                    </StackPanel>
+                            <Grid Grid.Column="1">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Style="{StaticResource Card}" Margin="20,20,20,12" Padding="15,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
+                                        <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
+                                    </Grid>
                                 </Border>
-                                <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                                    <StackPanel>
+                                <ScrollViewer Grid.Row="1" Margin="20,0,20,20" VerticalScrollBarVisibility="Auto">
+<StackPanel>
                                         <Border x:Name="DlLatestCard" Style="{StaticResource Card}" Margin="0,0,0,12" Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush5}" BorderThickness="1.5">
                                             <StackPanel>
                                                 <TextBlock Text="最新版本" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
@@ -884,7 +884,7 @@
                                                 <StackPanel>
                                                     <TextBlock Text="关于此启动器" Style="{StaticResource PclSectionTitle}"/>
                                                     <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{DynamicResource ColorBrush1}" TextWrapping="Wrap" LineHeight="21"
-                                                               Text="DSH Launcher NEO 3.0.0 · 顶栏：启动 / 下载 / 设置 / 更多。启动页左侧为当前实例面板（状态、启动/停止/重启、版本选择与版本设置入口），右侧为运行日志与隔离终端；版本设置含 概览 / 设置 / 修改 / Mod 管理 / 导出 五个子页；设置含 网络 / 外观 / 其他；外观提供 11 套设计风格（每套含浅色与深色两版）与自动跟随系统的显示模式。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                               Text="DSH Launcher NEO 3.0.1 · 顶栏：启动 / 下载 / 设置 / 更多。启动页左侧为当前实例面板（状态、启动/停止/重启、版本选择与版本设置入口），右侧为运行日志与隔离终端；版本设置含 概览 / 设置 / 修改 / Mod 管理 / 导出 五个子页；设置含 网络 / 外观 / 其他；外观提供 11 套设计风格（每套含浅色与深色两版）与自动跟随系统的显示模式。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>

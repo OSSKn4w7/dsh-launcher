@@ -595,7 +595,7 @@ public partial class MainWindow
         if (sender is FrameworkElement fe && fe.Tag is string id)
         {
             SelectInstanceById(id, false);
-            OpenVersionSettings_Click(sender, e);
+            OpenCurrentVersionSettings("instance");
         }
     }
 
@@ -604,11 +604,12 @@ public partial class MainWindow
         if (!IsLoaded) return;
         RefreshInstanceListUi();
     }
-    private void OpenVersionSettings_Click(object sender, RoutedEventArgs e) => OpenCurrentVersionSettings();
+    private void OpenVersionSettings_Click(object sender, RoutedEventArgs e) => OpenCurrentVersionSettings("home");
 
-    private void OpenCurrentVersionSettings()
+    private void OpenCurrentVersionSettings(string returnTo = "home")
     {
         if (PageVersionSettings == null || _activeInstance == null) return;
+        _versionSettingsReturn = returnTo == "instance" ? "instance" : "home";
         EnterSubMode($"版本设置 - {_activeInstance.Name}");
         ShowPage("version", PageVersionSettings);
         UpdateInstanceDetailUi();

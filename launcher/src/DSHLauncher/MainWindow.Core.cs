@@ -395,10 +395,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 3.0.0 · DSH 版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 3.0.1 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前版本: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 3.0.0 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 3.0.1 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else
@@ -510,6 +510,8 @@ public partial class MainWindow : Window
     // ===== 页面切换动画：进入 / 退场（PCL2 风格时间与缓动参数）=====
     private FrameworkElement? _currentPage;
     private int _navGeneration;
+    /// <summary>版本设置的来源页：home = 启动页侧栏按钮，instance = 版本选择行内的设置按钮。</summary>
+    private string _versionSettingsReturn = "home";
 
     private static List<FrameworkElement> GetAllAnimControls(FrameworkElement root, bool ignoreInvisibility = false)
     {
@@ -591,6 +593,10 @@ public partial class MainWindow : Window
         PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
         PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;
         if (PageVersionSettings != null) PageVersionSettings.Visibility = shown == PageVersionSettings ? Visibility.Visible : Visibility.Collapsed;
+        // 主侧栏（实例详情 / 启动按钮 / 版本选择与版本设置入口）只在启动页显示，其他页面与子页面整页铺满。
+        var isHome = ReferenceEquals(shown, PageHome);
+        if (MainSidebar != null) MainSidebar.Visibility = isHome ? Visibility.Visible : Visibility.Collapsed;
+        if (SidebarColumn != null) SidebarColumn.Width = new GridLength(isHome ? 300 : 0);
         AnimatePageIn(shown);
         if (tag == "plugins") OnPluginsTabActivated();
         if (tag == "download") OnDownloadTabActivated();
@@ -631,8 +637,7 @@ public partial class MainWindow : Window
     {
         if (SubHeaderBorder != null) SubHeaderBorder.Visibility = Visibility.Collapsed;
         if (MainHeaderBorder != null) MainHeaderBorder.Visibility = Visibility.Visible;
-        if (MainSidebar != null) MainSidebar.Visibility = Visibility.Visible;
-        if (SidebarColumn != null) SidebarColumn.Width = new GridLength(300);
+        // 侧栏可见性由 SwitchPage 按目标页面决定（只有启动页显示）。
     }
 
     /// <summary>进入「版本选择」子页面（启动页左下的版本选择按钮入口）。</summary>
@@ -645,6 +650,7 @@ public partial class MainWindow : Window
     private void GoHome()
     {
         if (NavHome.IsChecked != true) { NavHome.IsChecked = true; return; }
+        _versionSettingsReturn = "home";
         ExitSubMode();
         ShowPage("home", PageHome);
     }
@@ -653,8 +659,16 @@ public partial class MainWindow : Window
     {
         if (PageVersionSettings != null && PageVersionSettings.Visibility == Visibility.Visible)
         {
-            EnterSubMode("版本选择");
-            ShowPage("instance", PageInstance);
+            // 从版本选择行内 ⚙ 进入的退回版本选择；从启动页侧栏进入的退回启动页。
+            if (_versionSettingsReturn == "instance")
+            {
+                EnterSubMode("版本选择");
+                ShowPage("instance", PageInstance);
+            }
+            else
+            {
+                GoHome();
+            }
             return;
         }
         GoHome();
