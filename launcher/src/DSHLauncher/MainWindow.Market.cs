@@ -112,12 +112,7 @@ public partial class MainWindow
         {
             try
             {
-                using var handler = new SocketsHttpHandler
-                {
-                    AllowAutoRedirect = true,
-                    AutomaticDecompression = DecompressionMethods.All,
-                    ConnectTimeout = TimeSpan.FromSeconds(8),
-                };
+                using var handler = CreateIpv4FirstHandler();
                 if (proxy == "DIRECT") handler.UseProxy = false;
                 else if (proxy != null) handler.Proxy = new WebProxy(proxy);
                 using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net;
 using System.Net.Http;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
@@ -17,12 +18,53 @@ public partial class MainWindow
 
     private static HttpClient CreateHttpClient()
     {
-        var c = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All, AllowAutoRedirect = true })
+        var c = new HttpClient(CreateIpv4FirstHandler())
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.5.0");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.5.1");
         return c;
+    }
+
+    /// <summary>
+    /// 优先 IPv4 的 HTTP 处理器：部分网络下 .NET 会先尝试不可达的 IPv6 地址并耗尽连接超时，
+    /// 这里显式按 IPv4 → IPv6 顺序逐地址连接（每个地址最多 4 秒）。
+    /// </summary>
+    private static SocketsHttpHandler CreateIpv4FirstHandler()
+    {
+        return new SocketsHttpHandler
+        {
+            AutomaticDecompression = DecompressionMethods.All,
+            AllowAutoRedirect = true,
+            ConnectTimeout = TimeSpan.FromSeconds(8),
+            ConnectCallback = async (context, cancellationToken) =>
+            {
+                var host = context.DnsEndPoint.Host;
+                var port = context.DnsEndPoint.Port;
+                var addresses = await Dns.GetHostAddressesAsync(host, cancellationToken);
+                var ordered = addresses
+                    .OrderBy(a => a.AddressFamily == AddressFamily.InterNetwork ? 0 : 1)
+                    .ToList();
+                Exception? lastError = null;
+                foreach (var address in ordered)
+                {
+                    var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+                    using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    attemptCts.CancelAfter(TimeSpan.FromSeconds(4));
+                    try
+                    {
+                        await socket.ConnectAsync(new IPEndPoint(address, port), attemptCts.Token);
+                        return new NetworkStream(socket, ownsSocket: true);
+                    }
+                    catch (Exception ex)
+                    {
+                        lastError = ex;
+                        socket.Dispose();
+                    }
+                }
+                throw lastError ?? new IOException($"无法连接到 {host}:{port}");
+            },
+        };
     }
 
     private void AppendPluginLog(string text)
@@ -386,7 +428,7 @@ public partial class MainWindow
         {
             try
             {
-                using var handler = new SocketsHttpHandler { AllowAutoRedirect = true, AutomaticDecompression = DecompressionMethods.All };
+                using var handler = CreateIpv4FirstHandler();
                 if (proxy != null) handler.Proxy = new WebProxy(proxy);
                 else handler.UseProxy = false;
                 using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(proxy == null ? 30 : 180) };

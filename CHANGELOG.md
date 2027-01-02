@@ -2,6 +2,17 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.5.1 — 2027-01-02
+
+[Release v2.5.1](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.5.1)
+
+- 修复下载页仍可能显示「获取版本列表失败」的问题：根因是 .NET `SocketsHttpHandler` 直连时优先尝试不可达的 IPv6 地址并耗尽连接超时（实测直连 8 秒超时，而同一网络下代理/curl 均正常）。
+- 新增 `CreateIpv4FirstHandler()`：显式按 IPv4 → IPv6 顺序逐地址连接，每个地址最多 4 秒；版本列表下载、插件更新检查、插件包下载均改用该处理器。
+- 实测同一环境直连镜像源 236ms 返回、经代理 73ms 返回（修复前 8 秒超时失败）。
+- 版本号 2.5.1。
+
+**附件**：`DSH-Launcher.exe` — 71,856,940 字节，SHA-256 `8BC9CD3E96D4007359586D23B313ABD70A9A31D2279814671CC531E9EC5667F3`
+
 ## v2.5.0 — 2027-01-02
 
 [Release v2.5.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.5.0)
