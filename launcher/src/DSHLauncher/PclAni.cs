@@ -6,11 +6,11 @@ using System.Windows.Threading;
 
 namespace DSHLauncher;
 
-// PCL2 ModAnimation 的最小忠实移植（只移植 P6 页面切换需要的部分）：
-//   · 按“组”管理动画：AniStart 前先 AniStop 同名组（PCL 的 AniStart(list, Name) 语义）
+// 动画引擎（PCL2 动画语义的最小实现，覆盖页面切换）：
+//   · 按“组”管理动画：启动新组前先停止同名组
 //   · AaOpacity / AaTranslateX / AaTranslateY：值为“增量”（目标 = 起始 + Delta），同属性自动串联
 //   · AaCode：Delay 毫秒后执行；After=true 表示所有动画结束后执行
-//   · 组结束后把模型值落为基值并清掉 Animation，便于下一次 AniStart 从头读值（PCL 同款“刷新时间”语义）
+//   · 组结束后把模型值落为基值并清掉 Animation，便于下一次从头读值
 
 public enum PclAniKind { Opacity, TranslateX, TranslateY, Code }
 
@@ -90,7 +90,7 @@ public static class PclAni
         return tt;
     }
 
-    /// <summary>把元素的取值模型与基值直接写成指定值（PCL 里是直接赋值 Opacity / new TranslateTransform）。</summary>
+    /// <summary>把元素的取值模型与基值直接写成指定值。</summary>
     public static void Prepare(FrameworkElement el, double opacity, double tx, double ty)
     {
         var st = StateOf(el);
@@ -103,7 +103,7 @@ public static class PclAni
         tt.X = tx; tt.Y = ty;
     }
 
-    /// <summary>PCL AniStop：停掉组内动画与延时回调，把值落到终点并清掉 Animation。</summary>
+    /// <summary>停止动画组：停掉组内动画与延时回调，把值落到终点并清掉 Animation。</summary>
     public static void AniStop(string group)
     {
         if (!_groups.TryGetValue(group, out var tr)) return;
@@ -201,7 +201,7 @@ public static class PclAni
             }
         }
 
-        // 动画全部结束后自动收拾：把终点值落基值并清掉 Animation（PCL 的 AniStop 刷新时机）。
+        // 动画全部结束后自动收尾：把终点值落为基值并清掉 Animation。
         var total = maxEnd + 2;
         var done = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(1, total)) };
         done.Tick += (_, _) =>

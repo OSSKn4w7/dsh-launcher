@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace DSHLauncher;
 
-// PCL2 主题（ModSecret.ThemeRefresh）的启动器侧接线：设置页「其他 → 外观」与 config 持久化。
+// 主题接线：设置页「其他 → 外观」与 config 持久化。
 public partial class MainWindow
 {
     private void InitThemeUi()
@@ -25,7 +25,7 @@ public partial class MainWindow
         finally { _loading = false; }
     }
 
-    /// <summary>启动时调用：把 _config 里的 UiLauncher* 灌进 ThemeManager（PCL 的 UiLauncherHue 等设置键）。</summary>
+    /// <summary>启动时调用：把 _config 里的 UiLauncher* 主题参数载入 ThemeManager。</summary>
     private void ApplyThemeFromConfig()
     {
         ThemeManager.CustomHue = _config.UiLauncherHue;

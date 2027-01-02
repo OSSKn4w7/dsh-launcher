@@ -24,7 +24,7 @@ public partial class MainWindow : Window
         public bool StopOnClose { get; set; } = true;
         public bool ShortcutPromptShown { get; set; } = false;
 
-        // ---- PCL2 主题（ModSecret.ThemeRefresh 的状态源）----
+        // ---- 主题状态源（PCL2 风格配色，跟随当前主题）----
         public int UiLauncherTheme { get; set; } = 0;
         public bool UiBackgroundColorful { get; set; } = true;
         public int UiLauncherHue { get; set; } = 210;
@@ -520,7 +520,7 @@ public partial class MainWindow : Window
         WriteLogFile("launcher", "DSH Launcher NEO closed");
     }
 
-    // ===== PCL MyPageRight 页面切换动画（参数直取 PCL 2.14.0.0：MyPageRight.TriggerEnterAnimation / TriggerExitAnimation）=====
+    // ===== 页面切换动画：进入 / 退场（PCL2 风格时间与缓动参数）=====
     private FrameworkElement? _currentPage;
     private int _navGeneration;
 
@@ -531,7 +531,7 @@ public partial class MainWindow : Window
         return list;
     }
 
-    // 对应 PCL MyPageRight._GetAllAnimControls：卡片/按钮/文本块是叶子（整体做动画，不再下钻）
+    // 收集参与动画的控件：卡片 / 按钮 / 文本块作为叶子节点（整体做动画，不再下钻）
     private static void CollectAnimControls(FrameworkElement el, List<FrameworkElement> list, bool ignoreInvisibility)
     {
         if (!ignoreInvisibility && el.Visibility == Visibility.Collapsed) return;
@@ -549,8 +549,8 @@ public partial class MainWindow : Window
         if (el is Decorator d && d.Child is FrameworkElement ch) CollectAnimControls(ch, list, ignoreInvisibility);
     }
 
-    /// <summary>PCL TriggerEnterAnimation：Opacity 0→1(100ms, EaseOutFluent Weak) + Y -16→-11(250ms, EaseOutFluent) →0(350ms, EaseOutBack)，每个控件延迟 +25ms。
-    /// 未移植：滚动条横向位移动画（PCL 平移的是自绘 MyScrollBar；DSH 用原生 ScrollViewer，没有独立滚动条对象可平移）。</summary>
+    /// <summary>页面进入动画：Opacity 0→1(100ms, EaseOutFluent Weak) + Y -16→-11(250ms, EaseOutFluent) →0(350ms, EaseOutBack)，每个控件延迟 +25ms。
+    /// 滚动条横向位移动画未实现（DSH 使用原生 ScrollViewer，没有独立的滚动条对象可平移）。</summary>
     private void AnimatePageIn(FrameworkElement? page)
     {
         if (page == null) return;
@@ -571,7 +571,7 @@ public partial class MainWindow : Window
         PclAni.AniStart(list, "PageRight PageChange " + _navGeneration);
     }
 
-    /// <summary>PCL TriggerExitAnimation：每个控件 Opacity -1 / Y -6 各 70ms，延迟 +15ms；全部结束后 Collapsed 再回调。</summary>
+    /// <summary>页面退场动画：每个控件 Opacity -1 / Y -6 各 70ms，延迟 +15ms；全部结束后 Collapsed 再回调。</summary>
     private void AnimatePageOut(FrameworkElement page, Action onDone)
     {
         var controls = GetAllAnimControls(page);

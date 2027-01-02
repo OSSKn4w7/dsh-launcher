@@ -23,7 +23,7 @@ public readonly record struct PclColor(double R, double G, double B)
 }
 
 /// <summary>
-/// PCL2 主题引擎移植：ModSecret.ThemeRefresh / ThemeRefreshMain / ModBase.MyColor。
+/// 主题引擎：主题列表、主色渐变与界面画刷刷新（PCL2 风格）。
 /// 颜色算法与主题参数逐项对齐（HSL2 的非线性明度修正也照搬），写入 Application.Resources：
 /// ColorBrush1..8 / ColorBrushBg0 / ColorBrushBg1 / ColorObject1..8 / ColorObjectBg0-1。
 /// </summary>
@@ -96,7 +96,7 @@ public static class ThemeManager
     private static readonly int[] Zero = { 0, 0, 0 };
 
     /// <summary>
-    /// 对应 PCL 的 ModSecret.ThemeRefresh(NewTheme)：newTheme &lt; 0 表示"按当前主题重算"。
+    /// 应用主题：newTheme &lt; 0 表示"按当前主题重算"。
     /// 同名主题重复应用会提前返回（与 PCL 一致，滑稽彩除外——需要重算时显式传 -1）。
     /// </summary>
     public static bool Apply(int newTheme = -1, bool backgroundColorful = true, bool force = false)
