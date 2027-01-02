@@ -2,6 +2,18 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v2.5.0 — 2027-01-02
+
+[Release v2.5.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.5.0)
+
+- **PCL2 风格自包含版本目录**：每个 DSH 版本是 `versions\<id>\` 下的独立完整目录，包含 `dsh\`（独立 DSH 程序）、`home\`（DSH_HOME）、`workspace\`（工作区）与 `version.json`（版本元数据）；删除版本会删除整个版本目录，版本之间互不影响。默认实例保留在程序根目录（`app\` / `home\` / `workspace\`）。
+- **版本管理页**：导航「版本」与左侧「版本管理 / 版本设置」；版本列表支持切换、重命名、收藏、启动/停止/重启、删除；版本管理卡片支持切换已安装程序或输入版本号新建独立版本（安装到新的 `versions\<id>\dsh\`）。
+- **下载页**：点击任意 npm 版本即可创建独立完整版本目录（新的 `versions\<id>\`）；「已安装」列表列出所有已有版本目录与默认实例，点击即可切换。支持扫描 `versions\*\version.json` 自动恢复版本注册。
+- **修复下载页长时间停在「正在获取版本列表」**：版本列表改为官方源与镜像源并行请求，每个路由对连接、响应头和正文读取均设置超时（连接 8 秒 / 请求 15 秒），并支持系统代理与直连回退。
+- 版本号 2.5.0。
+
+**附件**：`DSH-Launcher.exe` — 71,855,709 字节，SHA-256 `6C10835402C2D9DD213B3BF0CB63FBF69F2A0D69833DEE76F450B398B4A8C961`
+
 ## v2.4.0 — 2027-01-01
 
 [Release v2.4.0](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v2.4.0)

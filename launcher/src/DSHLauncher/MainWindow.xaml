@@ -46,7 +46,7 @@
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <RadioButton x:Name="NavHome" Content="首页" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="home" IsChecked="True" Checked="Nav_Checked"/>
-                        <RadioButton x:Name="NavInstance" Content="实例" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="instance" Checked="Nav_Checked"/>
+                        <RadioButton x:Name="NavInstance" Content="版本" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="instance" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavDownload" Content="下载" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="download" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavLogs" Content="日志" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="logs" Checked="Nav_Checked"/>
                         <RadioButton x:Name="NavTerminal" Content="终端" Style="{StaticResource NavRadio}" GroupName="MainNav" Tag="terminal" Checked="Nav_Checked"/>
@@ -119,8 +119,8 @@
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Button Grid.Column="0" x:Name="GoInstancesButton" Height="35" Content="实例选择" Style="{StaticResource SecondaryButton}" Click="GoInstances_Click"/>
-                            <Button Grid.Column="2" x:Name="GoSettingsButton" Height="35" Content="实例设置" Style="{StaticResource SecondaryButton}" Click="GoSettings_Click"/>
+                            <Button Grid.Column="0" x:Name="GoInstancesButton" Height="35" Content="版本管理" Style="{StaticResource SecondaryButton}" Click="GoInstances_Click"/>
+                            <Button Grid.Column="2" x:Name="GoSettingsButton" Height="35" Content="版本设置" Style="{StaticResource SecondaryButton}" Click="GoSettings_Click"/>
                         </Grid>
                     </Grid>
                 </Border>
@@ -142,7 +142,7 @@
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <Grid>
-                                            <TextBlock Text="实例状态" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="版本状态" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                             <Border x:Name="StatusBadge" HorizontalAlignment="Right" CornerRadius="10" Background="#EEF2F8" Padding="10,4">
                                                 <TextBlock x:Name="StatusBadgeText" Text="已停止" FontSize="12" Foreground="#6B7A90"/>
                                             </Border>
@@ -184,7 +184,7 @@
                                     <StackPanel>
                                         <TextBlock Text="欢迎回来" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="13" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="欢迎使用 DSH Launcher。在这里可以管理多个相互隔离的 DSH 实例：每个实例拥有独立的 DSH_HOME、工作区和绑定版本，可分别登录账号、安装插件和保存会话。启动后可在本页查看状态与实时日志、停止或重启实例，并快速打开网页界面。"/>
+                                                   Text="欢迎使用 DSH Launcher。在这里可以像游戏启动器管理版本一样管理多个相互隔离的 DSH 版本：每个版本使用独立的目录（包含自己的 DSH 程序、DSH_HOME、工作区与版本配置），可分别登录账号、安装插件和保存会话。启动后可在本页查看状态与实时日志、停止或重启版本，并快速打开网页界面。"/>
                                         <WrapPanel Margin="0,12,0,0">
                                             <Border Background="#F4F7FC" CornerRadius="8" Padding="10,6" Margin="0,0,8,8">
                                                 <TextBlock x:Name="ChipApp" Text="安装目录" FontSize="12" Foreground="#3B4A5F"/>
@@ -241,7 +241,7 @@
                                                 <RowDefinition Height="*"/>
                                             </Grid.RowDefinitions>
                                             <Grid Margin="6,2,6,8">
-                                                <TextBlock Text="实例列表" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                                <TextBlock Text="版本列表" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                                 <TextBlock x:Name="InstanceCountText" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Text="1 个"/>
                                             </Grid>
                                             <ListBox Grid.Row="1" x:Name="InstanceListBox" BorderThickness="0" Background="Transparent" Height="490"
@@ -360,9 +360,9 @@
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
                                                 <Grid>
-                                                    <TextBlock Text="当前选中实例" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="当前选中版本" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
                                                     <Border Background="#EEF2F8" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right">
-                                                        <TextBlock Text="点击左侧列表切换" FontSize="12" Foreground="#6B7A90"/>
+                                                        <TextBlock Text="点击左侧版本切换" FontSize="12" Foreground="#6B7A90"/>
                                                     </Border>
                                                 </Grid>
                                                 <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,12,0,0"/>
@@ -374,7 +374,7 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBox Grid.Column="0" x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" KeyDown="InstanceNameBox_KeyDown" ToolTip="修改实例名称"/>
+                                                    <TextBox Grid.Column="0" x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" KeyDown="InstanceNameBox_KeyDown" ToolTip="修改版本名称"/>
                                                     <Button Grid.Column="1" Content="重命名" Style="{StaticResource SecondaryButton}" Padding="9,5" Margin="6,0,0,0" Click="RenameInstance_Click"/>
                                                     <Button Grid.Column="2" x:Name="FavoriteInstanceButton" Content="☆ 收藏" Style="{StaticResource SecondaryButton}" Padding="9,5" Margin="6,0,0,0" Click="ToggleFavorite_Click"/>
                                                 </Grid>
@@ -389,9 +389,9 @@
                                         <!-- 新建实例（PCL 模式：进入下载页选择版本安装） -->
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="新建实例" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="新建版本" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                                 <TextBlock Margin="0,6,0,10" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="在「下载」页选择一个 dsh 版本（会列出最新版本 / 正式版 / 预览版 / 已安装），点击即可安装并创建独立的隔离实例。每个实例拥有独立的 home（DSH_HOME）与 workspace，可分别登录账号、安装插件和保存会话。"/>
+                                                           Text="在「下载」页选择一个 dsh 版本（列出最新版本 / 正式版 / 预览版 / 已安装），点击即可在 versions\&lt;id&gt;\ 下创建该版本的独立完整目录：dsh\（程序）、home\（DSH_HOME）、workspace\（工作区）与 version.json（版本配置）。各版本互不影响，可分别登录账号、安装插件和保存会话。"/>
                                                 <Button Content="前往下载页选择版本" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="GoDownload_Click"/>
                                             </StackPanel>
                                         </Border>
@@ -399,9 +399,9 @@
                                         <!-- DSH 程序版本（按实例独立，可安装指定版本） -->
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="DSH 程序版本（按实例独立）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="DSH 版本管理（独立目录）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                                 <TextBlock Margin="0,6,0,10" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="每个实例可以绑定不同的 dsh 版本；自动识别根目录 app 与 versions\* 下已安装的版本。安装新版本只写入 versions\，不影响任何实例的 home 数据；切换版本后重启 DSH 生效。"/>
+                                                           Text="每个独立版本目录（versions\&lt;id&gt;\）自带 dsh\ 程序、home\、workspace\ 与 version.json；自动识别 app 与 versions\*\dsh 下的程序。下方下拉框可为当前版本切换已安装的 DSH 程序；输入版本号并点击「新建独立版本」会在新的 versions\&lt;id&gt;\ 目录中安装一套完整的独立版本。切换程序后需重启 DSH 生效。"/>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto"/>
@@ -418,15 +418,15 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
                                                     <TextBox Grid.Column="0" x:Name="InstallVersionBox" Style="{StaticResource FieldBox}" KeyDown="InstallVersionBox_KeyDown" ToolTip="要安装的版本号，例如 0.4.0-rc.2、0.4.0-rc.1 或 latest"/>
-                                                    <Button Grid.Column="1" x:Name="InstallVersionButton" Content="安装指定版本" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="InstallVersion_Click"/>
+                                                    <Button Grid.Column="1" x:Name="InstallVersionButton" Content="新建独立版本" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="InstallVersion_Click"/>
                                                 </Grid>
-                                                <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="72" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「安装指定版本」，会通过 npm 安装到 versions\ 目录。&#x0a;"/>
+                                                <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="72" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「新建独立版本」，会在 versions\&lt;id&gt;\ 下创建独立版本目录并安装 dsh 程序。&#x0a;"/>
                                             </StackPanel>
                                         </Border>
 
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="安装与数据路径" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
+                                                <TextBlock Text="版本目录与路径" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <Grid Margin="0,14,0,0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="150"/>
@@ -512,8 +512,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="实例名称" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                    <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为实例名"/>
+                                    <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
+                                    <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
                                     <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
                                 </Grid>
                             </Border>
@@ -894,7 +894,7 @@
                                     <StackPanel>
                                         <TextBlock Text="操作约定插件（上下文注入，自动安装）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap" LineHeight="20"
-                                                   Text="启动器会在启动、切换实例或新建实例时，自动将内置插件 dsh-operating-contract 安装或更新到当前实例的 profile，无需在此手动点击。插件在每个会话第一轮自动注入上下文（聊天中显示为「上下文注入 · operating-contract」），不修改任何预设文件。安装或更新后需重启当前实例 DSH 使新会话生效；下方按钮仅用于手动重新安装或更新。"/>
+                                                   Text="启动器会在启动、切换版本或新建版本时，自动将内置插件 dsh-operating-contract 安装或更新到当前版本的 profile，无需在此手动点击。插件在每个会话第一轮自动注入上下文（聊天中显示为「上下文注入 · operating-contract」），不修改任何预设文件。安装或更新后需重启当前版本 DSH 使新会话生效；下方按钮仅用于手动重新安装或更新。"/>
                                         <Button Content="重新安装/更新操作约定插件" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="InstallContractPlugin_Click"/>
                                     </StackPanel>
                                 </Border>
@@ -913,7 +913,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.4.0 · 多实例管理（每个实例拥有独立的 DSH_HOME、工作区与绑定版本）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前实例绑定版本中的 bin.js，以该实例的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.5.0 · 多版本管理（像游戏启动器一样管理多个相互隔离的 DSH 版本：每个版本拥有独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、DSH_HOME（home\）、workspace\ 与 version.json）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件自动安装（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>

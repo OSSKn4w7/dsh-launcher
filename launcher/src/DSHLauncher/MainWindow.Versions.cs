@@ -35,7 +35,7 @@ public partial class MainWindow
         var builtinDir = Path.Combine(_rootDir, "app");
         var builtinVer = ReadDshVersionInDir(builtinDir);
         if (builtinVer != null)
-            list.Add(new VersionEntry("app", builtinVer, $"dsh {builtinVer} · app（内置）"));
+            list.Add(new VersionEntry("app", builtinVer, $"dsh {builtinVer} · app（默认安装）"));
 
         try
         {
@@ -45,10 +45,20 @@ public partial class MainWindow
                 {
                     var name = Path.GetFileName(dir);
                     if (name.StartsWith(".")) continue;
-                    var ver = ReadDshVersionInDir(dir);
-                    if (ver == null) continue;
+                    // PCL2 风格自包含版本目录：versions\<id>\dsh\node_modules\@deepseek-ai\dsh
+                    var selfProgram = Path.Combine(dir, "dsh");
+                    var ver = ReadDshVersionInDir(selfProgram);
+                    if (ver != null)
+                    {
+                        var relSelf = Path.Combine("versions", name, "dsh");
+                        list.Add(new VersionEntry(relSelf, ver, $"dsh {ver} · {name}（独立版本）"));
+                        continue;
+                    }
+                    // 兼容早期共享程序目录：versions\<name>\node_modules\@deepseek-ai\dsh
+                    var legacyVer = ReadDshVersionInDir(dir);
+                    if (legacyVer == null) continue;
                     var rel = Path.Combine("versions", name);
-                    list.Add(new VersionEntry(rel, ver, $"dsh {ver} · versions\\{name}"));
+                    list.Add(new VersionEntry(rel, legacyVer, $"dsh {legacyVer} · versions\\{name}"));
                 }
             }
         }
@@ -137,12 +147,13 @@ public partial class MainWindow
         if (string.Equals(targetFull, Path.GetFullPath(_appDir), StringComparison.OrdinalIgnoreCase)) return;
 
         _activeInstance.VersionDir = dir;
-        SaveRegistry();
         ApplyActiveVersion();
+        _activeInstance.DshVersion = _dshVersion;
+        SaveRegistry();
         UpdateCommandPreview();
         UpdateInstanceDetailUi();
         RefreshVersionUi();
-        AppendLog($"[版本] 实例「{_activeInstance.Name}」已绑定 dsh {_dshVersion}（{_appDir}）" + (IsRunning ? "，重启 DSH 后生效" : ""));
+        AppendLog($"[版本] 版本「{_activeInstance.Name}」已绑定 dsh {_dshVersion}（{_appDir}）" + (IsRunning ? "，重启 DSH 后生效" : ""));
     }
 
     private void RescanVersions_Click(object sender, RoutedEventArgs e)
@@ -181,49 +192,19 @@ public partial class MainWindow
         InstallVersionButton.IsEnabled = false;
         try
         {
-            Directory.CreateDirectory(_versionsDir);
-            var tempDir = Path.Combine(_versionsDir, ".installing_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
-            if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true);
-
-            AppendVersionLog($"[安装] npm install --prefix \"{tempDir}\" \"@deepseek-ai/dsh@{spec}\" --prefer-online --no-audit --no-fund");
-            AppendLog($"[版本] 开始安装 @deepseek-ai/dsh@{spec} ...");
-
-            var (exitCode, _) = await RunNpmInstallAsync(tempDir, spec);
-            if (exitCode != 0)
+            AppendVersionLog($"[版本] 开始创建新的独立版本目录并安装 @deepseek-ai/dsh@{spec} ...");
+            var (ok, entry) = await CreateSelfContainedVersionAsync("", spec, AppendVersionLog);
+            if (!ok || entry == null)
             {
-                AppendVersionLog($"[失败] npm 退出码 {exitCode}，安装未完成。");
-                AppendLog($"[版本] 安装 @deepseek-ai/dsh@{spec} 失败（退出码 {exitCode}）。");
-                TryDeleteDir(tempDir);
+                AppendVersionLog("[失败] 独立版本创建未完成，详情见上方输出。");
                 return;
             }
-
-            var ver = ReadDshVersionInDir(tempDir);
-            if (string.IsNullOrEmpty(ver))
-            {
-                AppendVersionLog("[失败] 安装完成但未找到 @deepseek-ai/dsh/package.json，目录已清理。");
-                TryDeleteDir(tempDir);
-                return;
-            }
-
-            var targetDir = Path.Combine(_versionsDir, ver);
-            if (Directory.Exists(targetDir))
-            {
-                AppendVersionLog($"[提示] versions\\{ver} 已存在，保留已有版本目录。");
-                TryDeleteDir(tempDir);
-            }
-            else
-            {
-                Directory.Move(tempDir, targetDir);
-            }
-
-            AppendVersionLog($"[完成] 已安装 @deepseek-ai/dsh@{ver} → {targetDir}");
-            AppendLog($"[版本] 已安装 dsh {ver}，可在版本下拉框中为当前实例选择。");
-            RefreshVersionUi();
+            AppendVersionLog($"[完成] 已创建独立版本「{entry.Name}」(dsh {entry.DshVersion})，目录：versions\\{entry.Id}");
         }
         catch (Exception ex)
         {
             AppendVersionLog($"[错误] {ex.Message}");
-            AppendLog($"[版本] 安装失败: {ex.Message}");
+            AppendLog($"[版本] 创建版本失败: {ex.Message}");
         }
         finally
         {

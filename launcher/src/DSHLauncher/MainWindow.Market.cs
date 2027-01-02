@@ -101,22 +101,31 @@ public partial class MainWindow
 
     private static async Task<string?> DownloadTextAsync(string url, string proxySetting)
     {
-        var proxies = new List<string?>();
-        if (!string.IsNullOrWhiteSpace(proxySetting)) proxies.Add(proxySetting.Trim());
-        proxies.Add(null);
+        // 每个路由单独限时：显式代理（若配置）→ 系统默认代理 → 直连。
+        // 必须给连接和读取都加超时，避免某个路由无响应时页面长时间停在“正在获取”。
+        var routes = new List<string?>();
+        if (!string.IsNullOrWhiteSpace(proxySetting)) routes.Add(proxySetting.Trim());
+        routes.Add(null);      // 系统默认代理设置（无代理时等同直连）
+        routes.Add("DIRECT");
 
-        foreach (var proxy in proxies)
+        foreach (var proxy in routes)
         {
             try
             {
-                using var handler = new SocketsHttpHandler { AllowAutoRedirect = true, AutomaticDecompression = DecompressionMethods.All };
-                if (proxy != null) handler.Proxy = new WebProxy(proxy);
-                else handler.UseProxy = false;
-                using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(proxy == null ? 120 : 180) };
-                client.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/1.3.0");
-                using var resp = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+                using var handler = new SocketsHttpHandler
+                {
+                    AllowAutoRedirect = true,
+                    AutomaticDecompression = DecompressionMethods.All,
+                    ConnectTimeout = TimeSpan.FromSeconds(8),
+                };
+                if (proxy == "DIRECT") handler.UseProxy = false;
+                else if (proxy != null) handler.Proxy = new WebProxy(proxy);
+                using var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(15) };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.4.1");
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                using var resp = await client.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token);
                 resp.EnsureSuccessStatusCode();
-                return await resp.Content.ReadAsStringAsync();
+                return await resp.Content.ReadAsStringAsync(cts.Token);
             }
             catch { /* try next route */ }
         }

@@ -16,6 +16,7 @@ public partial class MainWindow
         public string Subtitle { get; set; } = "";
         public bool IsInstalled { get; set; }
         public string? InstalledDir { get; set; }
+        public string? ExistingInstanceId { get; set; }
         public DateTime DateValue { get; set; }
     }
 
@@ -47,8 +48,20 @@ public partial class MainWindow
         {
             DownloadStatusText.Text = "正在获取 @deepseek-ai/dsh 版本列表...";
             var proxy = _config.Proxy ?? "";
-            var json = await DownloadTextAsync(NpmRegistryUrl, proxy);
-            if (json == null) json = await DownloadTextAsync(NpmMirrorUrl, proxy);
+            // 镜像与官方源并行请求，取最先成功的结果；每个路由有 15 秒超时，不会无限等待。
+            var pending = new List<Task<string?>>
+            {
+                DownloadTextAsync(NpmMirrorUrl, proxy),
+                DownloadTextAsync(NpmRegistryUrl, proxy),
+            };
+            string? json = null;
+            while (pending.Count > 0)
+            {
+                var done = await Task.WhenAny(pending);
+                pending.Remove(done);
+                var text = await done;
+                if (!string.IsNullOrEmpty(text)) { json = text; break; }
+            }
             if (json == null)
             {
                 DownloadStatusText.Text = "获取版本列表失败（请检查网络或在「设置」页填写可用的 HTTP 代理）。";
@@ -62,7 +75,7 @@ public partial class MainWindow
             _downloadLatestPrerelease = parsed.latestPre;
             _downloadLoaded = _downloadVersions.Count > 0;
             RenderDownloadLists();
-            DownloadStatusText.Text = $"共 {_downloadVersions.Count} 个版本 · 点击版本即可安装并创建实例";
+            DownloadStatusText.Text = $"共 {_downloadVersions.Count} 个版本 · 点击版本即可安装到新的独立版本目录";
         }
         catch (Exception ex)
         {
@@ -205,22 +218,27 @@ public partial class MainWindow
     private void RenderDownloadLists()
     {
         if (DownloadLatestPanel == null) return;
-        // 标记已安装
-        var installed = ScanInstalledVersions();
+        // 标记已安装（按当前版本管理中已有的 DSH 版本判断）
+        var registeredVersions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var e in _registry.Instances)
+        {
+            var verOfEntry = ReadEntryDshVersion(e);
+            if (!string.IsNullOrWhiteSpace(verOfEntry)) registeredVersions.Add(verOfEntry);
+        }
         foreach (var v in _downloadVersions)
         {
-            var match = installed.FirstOrDefault(i => string.Equals(i.Version, v.Version, StringComparison.OrdinalIgnoreCase));
-            v.IsInstalled = match != null;
-            v.InstalledDir = match?.Dir;
+            v.IsInstalled = registeredVersions.Contains(v.Version);
             v.Subtitle = $"发布于 {v.DateText}";
         }
 
-        var installedInfos = installed.Select(i => new DshVersionInfo
+        // PCL2 风格「已安装」：列出所有独立版本目录 + 默认实例，点击即可切换
+        var installedInfos = _registry.Instances.OrderBy(e => e.CreatedAt, StringComparer.OrdinalIgnoreCase).Select(e => new DshVersionInfo
         {
-            Version = i.Version,
+            Version = ReadEntryDshVersion(e),
             IsInstalled = true,
-            InstalledDir = i.Dir,
-            Subtitle = $"已安装 · {i.Dir} · 点击创建实例",
+            ExistingInstanceId = e.Id,
+            InstalledDir = IsSelfContainedVersionDir(e.Dir) ? e.Dir : "默认实例（根目录）",
+            Subtitle = $"{e.Name} · {(IsSelfContainedVersionDir(e.Dir) ? e.Dir : "默认实例")} · 点击切换",
         }).ToList();
 
         DownloadLatestPanel.Children.Clear();
@@ -316,57 +334,56 @@ public partial class MainWindow
 
     private async void DownloadVersionRow_Click(object sender, RoutedEventArgs e)
     {
-        if (_downloadBusy) return;
+        if (_downloadBusy || _versionCreating) return;
         if (sender is not Button btn || btn.Tag is not DshVersionInfo info) return;
+
+        // 「已安装」列表：点击直接切换到对应版本目录（PCL2 版本选择）
+        if (!string.IsNullOrWhiteSpace(info.ExistingInstanceId))
+        {
+            SelectInstanceById(info.ExistingInstanceId);
+            if (_activeInstance.Id == info.ExistingInstanceId)
+            {
+                SetDownloadStatus($"已切换到版本「{_activeInstance.Name}」");
+                NavHome.IsChecked = true;
+            }
+            return;
+        }
+
         if (IsRunning)
         {
-            SetDownloadStatus("当前有实例正在运行，请先停止后再新建实例。");
+            SetDownloadStatus("当前有版本正在运行，请先停止后再创建新版本。");
             return;
         }
 
         var version = info.Version;
-        var installed = ScanInstalledVersions().FirstOrDefault(v => string.Equals(v.Version, version, StringComparison.OrdinalIgnoreCase));
-        if (installed == null)
+        _downloadBusy = true;
+        try
         {
-            _downloadBusy = true;
-            try
+            SetDownloadStatus($"正在创建独立版本目录并安装 @deepseek-ai/dsh@{version} ...");
+            var name = DownloadInstanceNameBox?.Text?.Trim() ?? "";
+            var (ok, entry) = await CreateSelfContainedVersionAsync(name, version, msg =>
             {
-                SetDownloadStatus($"正在安装 @deepseek-ai/dsh@{version} ...");
-                var (ok, ver) = await InstallDshVersionToVersionsAsync(version, msg =>
-                {
-                    WriteLogFile("download", msg);
-                    if (msg.StartsWith("[安装]") || msg.StartsWith("[完成]") || msg.StartsWith("[失败]") || msg.StartsWith("[超时]"))
-                        Dispatcher.BeginInvoke(new Action(() => SetDownloadStatus(msg)));
-                });
-                if (!ok)
-                {
-                    SetDownloadStatus($"安装 dsh {version} 失败，详情见日志。");
-                    return;
-                }
-                RefreshVersionUi();
-                installed = ScanInstalledVersions().FirstOrDefault(v => string.Equals(v.Version, ver, StringComparison.OrdinalIgnoreCase));
-                if (installed == null)
-                {
-                    SetDownloadStatus($"安装完成但未识别到 dsh {ver} 的目录。");
-                    return;
-                }
-            }
-            catch (Exception ex)
+                WriteLogFile("download", msg);
+                if (msg.StartsWith("[安装]") || msg.StartsWith("[完成]") || msg.StartsWith("[失败]") || msg.StartsWith("[超时]"))
+                    Dispatcher.BeginInvoke(new Action(() => SetDownloadStatus(msg)));
+            });
+            if (!ok || entry == null)
             {
-                SetDownloadStatus("安装失败: " + ex.Message);
+                SetDownloadStatus($"创建 dsh {version} 独立版本失败，详情见日志。");
                 return;
             }
-            finally
-            {
-                _downloadBusy = false;
-            }
+            if (DownloadInstanceNameBox != null) DownloadInstanceNameBox.Text = "";
+            RenderDownloadLists();
+            SetDownloadStatus($"已创建独立版本「{entry.Name}」(dsh {entry.DshVersion})");
+            NavHome.IsChecked = true;
         }
-
-        var name = DownloadInstanceNameBox?.Text?.Trim() ?? "";
-        CreateInstanceForVersion(name, installed.Dir, installed.Version);
-        if (DownloadInstanceNameBox != null) DownloadInstanceNameBox.Text = "";
-        RenderDownloadLists();
-        SetDownloadStatus($"已创建实例并绑定 dsh {installed.Version}");
-        NavHome.IsChecked = true;
+        catch (Exception ex)
+        {
+            SetDownloadStatus("创建版本失败: " + ex.Message);
+        }
+        finally
+        {
+            _downloadBusy = false;
+        }
     }
 }

@@ -27,10 +27,10 @@
 
 - **单 EXE 任意目录模式**：只需把 `DSH Launcher.exe` 放进一个空文件夹双击运行，启动器以 **EXE 所在目录**为根目录并自动初始化 `home / workspace / versions / app / launcher`；首次运行若缺少 dsh，会自动通过 npm 安装 `@deepseek-ai/dsh@latest` 到 `app\`。
 - **目录安全检查**：若目录非空，会先询问「保留现有文件并继续初始化 / 删除现有文件后初始化（需二次确认）/ 不使用此目录（打开文件夹后退出）」；驱动器根目录（如 `C:\`）、Windows / Program Files / 用户主目录 / 桌面 / 文档 / 下载等受保护目录会被直接拒绝，避免误删或污染系统。
-- **多实例管理**：可管理多个相互隔离的 DSH 实例；每个实例拥有独立的 `home`（`DSH_HOME`）、`workspace`、端口、额外参数与绑定版本，互不干扰。
+- **多版本管理（PCL2 风格自包含版本目录）**：每个 DSH 版本是一个独立的 `versions\<id>\` 目录，包含 `dsh\`（独立 DSH 程序）、`home\`（`DSH_HOME`）、`workspace\`（工作区）与 `version.json`（版本配置）。版本管理页可像游戏启动器一样切换、重命名、收藏、删除、启动/停止/重启版本；删除版本会删除整个版本目录，不影响其他版本。默认实例保留在程序根目录（`app\` / `home\` / `workspace\`）。
 - **启动模式（仅 web）**：启动器只提供 `web` 模式；当前 `@deepseek-ai/dsh@0.4.x` 不再自带 `tui` profile，`headless` 是一次性命令行任务模式（无网页界面，已从启动器选项移除；需要时在「终端」页执行 `dsh --profile headless "<任务>"`）。旧配置/旧实例残留的 tui/headless 会自动归一化为 web，避免启动报错。
-- **PCL 式下载页新建实例**：从 npm registry 获取 `@deepseek-ai/dsh` 全部版本（最新版本 / 正式版 / 预览版 / 已安装），点击任意版本即安装（如需要）并创建绑定该版本的新实例。
-- **版本隔离**：实例可绑定内置 `app\` 目录或 `versions\<版本>\` 下任意已安装版本；也支持在实例页输入版本号通过 npm 安装指定版本（如 `0.4.0-rc.2`、`latest`）。
+- **PCL 式下载页新建版本**：从 npm registry 获取 `@deepseek-ai/dsh` 全部版本（最新版本 / 正式版 / 预览版 / 已安装），点击任意版本即可在 `versions\<id>\` 下创建独立完整版本目录（安装自己的 `dsh\` 程序与 `home\`/`workspace\`）；「已安装」列表则列出所有已有版本目录，点击即可切换。
+- **版本隔离**：每个独立版本目录自带 `dsh\` 程序（`versions\<id>\dsh\node_modules\@deepseek-ai\dsh`），版本元数据同步写入 `version.json`；也支持在版本设置页输入版本号（如 `0.4.0-rc.2`、`latest`）新建独立版本，或在版本下拉框切换已安装程序（`app\` / `versions\*\dsh`）。
 - **PCL2 风格界面与动效**：蓝底圆角窗口、左侧实例栏、主色描边按钮、胶囊导航、页面卡片错峰淡入、按钮悬停渐变与按下回弹等（详见下方“界面与致谢”）。
 - **启动控制**：启动 / 停止（结束整棵进程树）/ 重启、实时日志、自动打开带 token 的本地网页界面。
 - **首次初始化与自动安装**：EXE 所在目录为空或选择「保留现有文件」后，自动创建目录骨架与默认配置；若缺少 `app\`，自动 `npm install` 最新版 dsh（直连失败时可在「设置」页配置 HTTP 代理），完成后即可启动。
@@ -75,12 +75,11 @@
 
 ```text
 app\                 默认安装的 dsh 程序（npm 独立安装）
-versions\            通过启动器安装的其他 dsh 版本
-home\                默认实例的 DSH_HOME（凭据、会话、插件、缓存）
+versions\<id>\       独立版本目录（每个版本含 dsh\ 程序、home\、workspace\、version.json）
+home\                默认实（根目录）的 DSH_HOME（凭据、会话、插件、缓存）
 workspace\           默认实例的工作区（projects / documents / data / outputs / files / temp）
-instances\           新建实例的数据目录（每个实例含 home\ 与 workspace\）
 launcher\config.json     本机全局设置（首次保存设置后生成）
-launcher\instances.json  本机实例注册表（首次运行自动生成）
+launcher\instances.json  版本注册表（首次运行自动生成，与版本目录 version.json 同步）
 launcher\logs\       运行日志（含本地访问 token，敏感）
 launcher\cache\      插件市场目录缓存
 launcher\publish\    发布产物
@@ -199,7 +198,7 @@ py -3.12 .\launcher\tools\make_icon.py
 
 ## 版本历史
 
-各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.4.0**。
+各版本更新摘要、GitHub Release 链接与附件 `DSH-Launcher.exe` 的大小和 SHA-256 见 [CHANGELOG.md](CHANGELOG.md)。当前最新版本为 **v2.5.0**。
 
 ## 许可证
 
