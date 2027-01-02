@@ -22,7 +22,7 @@ public partial class MainWindow
         {
             Timeout = Timeout.InfiniteTimeSpan,
         };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.5.2");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("DSH-Launcher/2.6.0");
         return c;
     }
 

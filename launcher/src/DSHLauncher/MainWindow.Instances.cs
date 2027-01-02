@@ -548,6 +548,17 @@ public partial class MainWindow
         {
             InstanceListBox.ItemsSource = items;
             InstanceListBox.SelectedItem = items.FirstOrDefault(x => x.Id == _activeInstance.Id);
+            if (FavoriteListBox != null)
+            {
+                var favs = items.Where(x => !string.IsNullOrEmpty(x.Id) && _registry.Instances.Any(e => e.Id == x.Id && e.Favorite)).ToList();
+                // InstanceListItem.FavoriteMark 已表示收藏，直接复用收藏标记过滤
+                favs = items.Where(x => !string.IsNullOrEmpty(x.FavoriteMark)).ToList();
+                FavoriteListBox.ItemsSource = favs;
+                FavoriteListBox.SelectedItem = favs.FirstOrDefault(x => x.Id == _activeInstance.Id);
+                if (FavoriteEmptyText != null)
+                    FavoriteEmptyText.Visibility = favs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            }
+            if (FolderPathText != null) FolderPathText.Text = _rootDir;
         }
         finally
         {
@@ -564,6 +575,8 @@ public partial class MainWindow
         SelectedInstanceMetaText.Text = $"DSH_HOME: {_homeDir}    ·    Profile: {_config.Profile}    ·    dsh {_dshVersion}";
         InstanceNameBox.Text = _activeInstance.Name;
         FavoriteInstanceButton.Content = _activeInstance.Favorite ? "★ 已收藏" : "☆ 收藏";
+        if (PageVersionSettings != null && PageVersionSettings.Visibility == Visibility.Visible && SubHeaderTitle != null)
+            SubHeaderTitle.Text = $"版本设置 - {_activeInstance.Name}";
     }
 
     // ---------- UI handlers ----------
@@ -572,6 +585,65 @@ public partial class MainWindow
         if (_refreshingInstances || !IsLoaded) return;
         if (InstanceListBox.SelectedItem is InstanceListItem item)
             SelectInstanceById(item.Id);
+    }
+
+    private void FavoriteListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_refreshingInstances || !IsLoaded) return;
+        if (FavoriteListBox.SelectedItem is InstanceListItem item)
+            SelectInstanceById(item.Id);
+    }
+
+    private void OpenVersionSettings_Click(object sender, RoutedEventArgs e)
+    {
+        if (PageVersionSettings == null) return;
+        PageHome.Visibility = Visibility.Collapsed;
+        PageInstance.Visibility = Visibility.Collapsed;
+        PageDownload.Visibility = Visibility.Collapsed;
+        PageLogs.Visibility = Visibility.Collapsed;
+        PageTerminal.Visibility = Visibility.Collapsed;
+        PagePlugins.Visibility = Visibility.Collapsed;
+        PageSettings.Visibility = Visibility.Collapsed;
+        PageTools.Visibility = Visibility.Collapsed;
+        PageVersionSettings.Visibility = Visibility.Visible;
+        _currentPage = PageVersionSettings;
+        EnterSubMode($"版本设置 - {_activeInstance.Name}");
+        AnimatePageIn(PageVersionSettings);
+        UpdateInstanceDetailUi();
+    }
+
+    private void RenameVersionFromSettings_Click(object sender, RoutedEventArgs e)
+    {
+        ShowPclInputModal("修改版本名称", _activeInstance.Name, name =>
+        {
+            if (string.IsNullOrWhiteSpace(name)) return;
+            InstanceNameBox.Text = name;
+            RenameSelectedInstance();
+        });
+    }
+
+    private void OpenInstanceDir_Click(object sender, RoutedEventArgs e)
+    {
+        OpenDir(ResolveInstanceDir(_activeInstance));
+    }
+
+    private void VersionSettingsNav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (VSOverviewPanel == null || !IsLoaded) return;
+        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "overview";
+        VSOverviewPanel.Visibility = tag == "overview" ? Visibility.Visible : Visibility.Collapsed;
+        VSSettingsPanel.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        VSPathsPanel.Visibility = tag == "paths" ? Visibility.Visible : Visibility.Collapsed;
+        VSAdvancedPanel.Visibility = tag == "advanced" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SettingsNav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (SettingsStartPanel == null || !IsLoaded) return;
+        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "start";
+        SettingsStartPanel.Visibility = tag == "start" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsNetworkPanel.Visibility = tag == "network" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsOtherPanel.Visibility = tag == "other" ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RenameInstance_Click(object sender, RoutedEventArgs e) => RenameSelectedInstance();

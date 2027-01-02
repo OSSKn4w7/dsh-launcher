@@ -390,10 +390,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 2.5.2 · DSH 版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 2.6.0 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前版本: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 2.5.2 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 2.6.0 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else
@@ -580,9 +580,42 @@ public partial class MainWindow : Window
         PagePlugins.Visibility = shown == PagePlugins ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
         PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;
+        if (PageVersionSettings != null) PageVersionSettings.Visibility = Visibility.Collapsed;
         AnimatePageIn(shown);
         if (tag == "plugins") OnPluginsTabActivated();
         if (tag == "download") OnDownloadTabActivated();
+    }
+
+    /// <summary>PCL 子页面模式：隐藏主导航栏与主侧栏，显示「返回 + 标题」头部。</summary>
+    private void EnterSubMode(string title)
+    {
+        if (MainHeaderBorder != null) MainHeaderBorder.Visibility = Visibility.Collapsed;
+        if (SubHeaderBorder != null) SubHeaderBorder.Visibility = Visibility.Visible;
+        if (SubHeaderTitle != null) SubHeaderTitle.Text = title;
+        if (MainSidebar != null) MainSidebar.Visibility = Visibility.Collapsed;
+        if (SidebarColumn != null) SidebarColumn.Width = new GridLength(0);
+    }
+
+    private void ExitSubMode()
+    {
+        if (SubHeaderBorder != null) SubHeaderBorder.Visibility = Visibility.Collapsed;
+        if (MainHeaderBorder != null) MainHeaderBorder.Visibility = Visibility.Visible;
+        if (MainSidebar != null) MainSidebar.Visibility = Visibility.Visible;
+        if (SidebarColumn != null) SidebarColumn.Width = new GridLength(300);
+    }
+
+    private void SubHeaderBack_Click(object sender, RoutedEventArgs e)
+    {
+        if (PageVersionSettings != null && PageVersionSettings.Visibility == Visibility.Visible)
+        {
+            PageVersionSettings.Visibility = Visibility.Collapsed;
+            PageInstance.Visibility = Visibility.Visible;
+            _currentPage = PageInstance;
+            EnterSubMode("版本选择");
+            AnimatePageIn(PageInstance);
+            return;
+        }
+        NavHome.IsChecked = true;
     }
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -600,7 +633,10 @@ public partial class MainWindow : Window
             "tools" => PageTools,
             _ => PageHome,
         };
-        if (shown == null || ReferenceEquals(shown, _currentPage)) return;
+        if (shown == null) return;
+        if (tag == "instance") EnterSubMode("版本选择");
+        else ExitSubMode();
+        if (ReferenceEquals(shown, _currentPage)) return;
 
         var old = _currentPage;
         _currentPage = shown;

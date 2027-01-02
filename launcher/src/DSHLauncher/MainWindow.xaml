@@ -25,7 +25,7 @@
             </Grid.RowDefinitions>
 
             <!-- ============ Header（PCL 风格：高 48、主色渐变、居中胶囊导航） ============ -->
-            <Border Grid.Row="0" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <Border Grid.Row="0" x:Name="MainHeaderBorder" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="#1370F3" Offset="0"/>
@@ -62,15 +62,35 @@
                 </Grid>
             </Border>
 
+            <!-- PCL 子页面头部：返回箭头 + 标题（版本选择 / 版本设置） -->
+            <Border Grid.Row="0" x:Name="SubHeaderBorder" Visibility="Collapsed" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#1370F3" Offset="0"/>
+                        <GradientStop Color="#0F63D6" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                        <Button Content="&#x2190;" Style="{StaticResource HeaderIconButton}" Click="SubHeaderBack_Click"/>
+                        <TextBlock x:Name="SubHeaderTitle" Text="版本选择" Foreground="White" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Button Content="&#x2013;" Style="{StaticResource WindowButton}" Click="Min_Click"/>
+                        <Button Content="&#x2715;" Style="{StaticResource WindowButton}" Click="Close_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
             <!-- ============ Body ============ -->
-            <Grid Grid.Row="1">
+            <Grid Grid.Row="1" x:Name="BodyGrid">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition x:Name="SidebarColumn" Width="300"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- ============ Sidebar（PCL 左侧栏：宽 300、白底） ============ -->
-                <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="#E3E9F1" BorderThickness="0,0,1,0">
+                <Border Grid.Column="0" x:Name="MainSidebar" Background="#FEFEFE" BorderBrush="#E3E9F1" BorderThickness="0,0,1,0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -223,283 +243,316 @@
                             </StackPanel>
                         </ScrollViewer>
 
-                        <!-- ===== PAGE: INSTANCE (PCL 风格实例选择) ===== -->
-                        <ScrollViewer x:Name="PageInstance" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0">
-                            <StackPanel Margin="20,20,20,20">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="220"/>
-                                        <ColumnDefinition Width="14"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- 左侧：实例列表 -->
-                                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12" VerticalAlignment="Top">
+                                                <!-- ===== PAGE: INSTANCE / PCL 风格版本选择 ===== -->
+                        <Grid x:Name="PageInstance" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="230"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="#E3E9F1" BorderThickness="0,0,1,0">
+                                <StackPanel Margin="0,18,0,0">
+                                    <TextBlock Text="文件夹列表" FontSize="13" Foreground="#8C8C8C" Margin="18,0,12,10"/>
+                                    <Border Background="#F0F6FF" BorderBrush="#D9E8FF" BorderThickness="0,1,0,1" Padding="0,10">
                                         <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="*"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid Margin="6,2,6,8">
-                                                <TextBlock Text="版本列表" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="InstanceCountText" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Text="1 个"/>
-                                            </Grid>
-                                            <ListBox Grid.Row="1" x:Name="InstanceListBox" BorderThickness="0" Background="Transparent" Height="490"
-                                                     SelectionChanged="InstanceListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                                <ListBox.ItemContainerStyle>
-                                                    <!-- PCL MyListItem：悬停背景 RectBack 0.8→1 + 透明度 0→1（120ms），条目缩放 0.98，移出回弹 1（约 500ms） -->
-                                                    <Style TargetType="ListBoxItem">
-                                                        <Setter Property="Padding" Value="0"/>
-                                                        <Setter Property="Margin" Value="0,0,0,4"/>
-                                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="ListBoxItem">
-                                                                    <Grid x:Name="root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
-                                                                        <Grid.RenderTransform>
-                                                                            <ScaleTransform x:Name="rootScale" ScaleX="1" ScaleY="1"/>
-                                                                        </Grid.RenderTransform>
-                                                                        <Border x:Name="rectBack" CornerRadius="6" BorderThickness="1" Opacity="0" RenderTransformOrigin="0.5,0.5">
-                                                                            <Border.Background>
-                                                                                <SolidColorBrush Color="#E0EAFD"/>
-                                                                            </Border.Background>
-                                                                            <Border.BorderBrush>
-                                                                                <SolidColorBrush Color="#D5E6FD"/>
-                                                                            </Border.BorderBrush>
-                                                                            <Border.RenderTransform>
-                                                                                <ScaleTransform x:Name="rectScale" ScaleX="0.8" ScaleY="0.8"/>
-                                                                            </Border.RenderTransform>
-                                                                        </Border>
-                                                                        <ContentPresenter Margin="10,9"/>
-                                                                    </Grid>
-                                                                    <ControlTemplate.Triggers>
-                                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                                            <Trigger.EnterActions>
-                                                                                <BeginStoryboard x:Name="hoverIn">
-                                                                                    <Storyboard>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28">
-                                                                                            <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                                                        </DoubleAnimation>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.28">
-                                                                                            <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                                                        </DoubleAnimation>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rootScale" Storyboard.TargetProperty="ScaleX" To="0.98" Duration="0:0:0.18">
-                                                                                            <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                                                        </DoubleAnimation>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rootScale" Storyboard.TargetProperty="ScaleY" To="0.98" Duration="0:0:0.18">
-                                                                                            <DoubleAnimation.EasingFunction><QuadraticEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                                                                                        </DoubleAnimation>
-                                                                                    </Storyboard>
-                                                                                </BeginStoryboard>
-                                                                            </Trigger.EnterActions>
-                                                                            <Trigger.ExitActions>
-                                                                                <BeginStoryboard x:Name="hoverOut">
-                                                                                    <Storyboard>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectScale" Storyboard.TargetProperty="ScaleX" To="0.996" Duration="0:0:0.2"/>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rectScale" Storyboard.TargetProperty="ScaleY" To="0.996" Duration="0:0:0.2"/>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rootScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.5"/>
-                                                                                        <DoubleAnimation Storyboard.TargetName="rootScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.5"/>
-                                                                                    </Storyboard>
-                                                                                </BeginStoryboard>
-                                                                            </Trigger.ExitActions>
-                                                                        </Trigger>
-                                                                        <Trigger Property="IsSelected" Value="True">
-                                                                            <Setter TargetName="rectBack" Property="Opacity" Value="1"/>
-                                                                            <Trigger.EnterActions>
-                                                                                <BeginStoryboard>
-                                                                                    <Storyboard>
-                                                                                        <ColorAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#D5E6FD" Duration="0:0:0.12"/>
-                                                                                        <ColorAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#D5E6FD" Duration="0:0:0.12"/>
-                                                                                    </Storyboard>
-                                                                                </BeginStoryboard>
-                                                                            </Trigger.EnterActions>
-                                                                            <Trigger.ExitActions>
-                                                                                <BeginStoryboard>
-                                                                                    <Storyboard>
-                                                                                        <ColorAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="(Border.Background).(SolidColorBrush.Color)" To="#E0EAFD" Duration="0:0:0.12"/>
-                                                                                        <ColorAnimation Storyboard.TargetName="rectBack" Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="#D5E6FD" Duration="0:0:0.12"/>
-                                                                                    </Storyboard>
-                                                                                </BeginStoryboard>
-                                                                            </Trigger.ExitActions>
-                                                                        </Trigger>
-                                                                    </ControlTemplate.Triggers>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </ListBox.ItemContainerStyle>
-                                                <ListBox.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <StackPanel>
-                                                                <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="{Binding FavoriteMark}" Foreground="#F5A623" FontSize="12" Margin="0,1,4,0"/>
-                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                                                </StackPanel>
-                                                                <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                                            </StackPanel>
-                                                            <Border Grid.Column="1" Background="#E8F7EF" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
-                                                                <TextBlock Text="运行中" FontSize="11" Foreground="{StaticResource Success}"/>
-                                                            </Border>
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ListBox.ItemTemplate>
-                                            </ListBox>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="4"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="4" Background="#1370F3" CornerRadius="2" Height="34" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="1" Margin="16,0,12,0">
+                                                <TextBlock Text="当前文件夹" FontSize="14" Foreground="#1370F3" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="FolderPathText" FontSize="11.5" Foreground="#8C8C8C" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
-
-                                    <StackPanel Grid.Column="2">
-                                        <!-- 选中的实例 -->
+                                    <TextBlock Text="每个版本使用独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、home\、workspace\ 与 version.json。" FontSize="11.5" Foreground="#8C8C8C" TextWrapping="Wrap" Margin="18,16,16,0" LineHeight="18"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Column="1">
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#D8E8F9" Offset="0"/>
+                                        <GradientStop Color="#CFE9F7" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                    <StackPanel Margin="20,20,20,20">
+                                        <Border Style="{StaticResource Card}" Background="#F5FAFF" BorderBrush="#8CC0FF" BorderThickness="1.5" Margin="0,0,0,14">
+                                            <StackPanel>
+                                                <TextBlock Text="收藏夹" Style="{StaticResource PclSectionTitle}" Margin="2,0,0,6"/>
+                                                <ListBox x:Name="FavoriteListBox" BorderThickness="0" Background="Transparent" SelectionChanged="FavoriteListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                    <ListBox.ItemContainerStyle>
+                                                        <Style TargetType="ListBoxItem">
+                                                            <Setter Property="Padding" Value="4,5"/>
+                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                                            <ContentPresenter/>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#E8F2FF"/></Trigger>
+                                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="#DCEBFF"/></Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </ListBox.ItemContainerStyle>
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="32" Height="32" CornerRadius="8" Background="#4890F5" Margin="0,0,10,0">
+                                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="#343D4A" TextTrimming="CharacterEllipsis"/>
+                                                                    <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="#8C8C8C" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                <TextBlock x:Name="FavoriteEmptyText" Text="暂无收藏版本" FontSize="12" Foreground="#8C8C8C" Margin="4,8,0,4"/>
+                                            </StackPanel>
+                                        </Border>
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <Grid>
-                                                    <TextBlock Text="当前选中版本" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                                                    <Border Background="#EEF2F8" CornerRadius="10" Padding="10,4" HorizontalAlignment="Right">
-                                                        <TextBlock Text="点击左侧版本切换" FontSize="12" Foreground="#6B7A90"/>
-                                                    </Border>
+                                                <Grid Margin="2,0,2,6">
+                                                    <TextBlock Text="版本列表" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock x:Name="InstanceCountText" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" Text="1 个"/>
                                                 </Grid>
-                                                <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" Margin="0,12,0,0"/>
-                                                <TextBlock x:Name="SelectedInstancePathText" Text="—" FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                                                <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: — · Profile: web" FontSize="12" Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                                <Grid Margin="0,14,0,0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox Grid.Column="0" x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" KeyDown="InstanceNameBox_KeyDown" ToolTip="修改版本名称"/>
-                                                    <Button Grid.Column="1" Content="重命名" Style="{StaticResource SecondaryButton}" Padding="9,5" Margin="6,0,0,0" Click="RenameInstance_Click"/>
-                                                    <Button Grid.Column="2" x:Name="FavoriteInstanceButton" Content="☆ 收藏" Style="{StaticResource SecondaryButton}" Padding="9,5" Margin="6,0,0,0" Click="ToggleFavorite_Click"/>
-                                                </Grid>
-                                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                                    <Button Content="启动 / 停止" Style="{StaticResource PrimaryButton}" Click="StartStop_Click"/>
-                                                    <Button Content="重启" Style="{StaticResource SecondaryButton}" Margin="6,0,0,0" Click="Restart_Click"/>
-                                                    <Button Content="删除" Style="{StaticResource SecondaryButton}" Margin="6,0,0,0" Click="DeleteInstance_Click"/>
+                                                <ListBox x:Name="InstanceListBox" BorderThickness="0" Background="Transparent" Height="330"
+                                                         SelectionChanged="InstanceListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                                    <ListBox.ItemContainerStyle>
+                                                        <Style TargetType="ListBoxItem">
+                                                            <Setter Property="Padding" Value="4,6"/>
+                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                            <Setter Property="Template">
+                                                                <Setter.Value>
+                                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                                            <ContentPresenter/>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="#F0F6FF"/></Trigger>
+                                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="#DCEBFF"/></Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </ListBox.ItemContainerStyle>
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Border Width="32" Height="32" CornerRadius="8" Background="#4890F5" Margin="0,0,10,0">
+                                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock Text="{Binding FavoriteMark}" Foreground="#F5A623" FontSize="12" Margin="0,1,4,0"/>
+                                                                        <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="#343D4A" TextTrimming="CharacterEllipsis"/>
+                                                                    </StackPanel>
+                                                                    <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="#8C8C8C" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                                </StackPanel>
+                                                                <Border Grid.Column="2" Background="#E8F7EF" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
+                                                                    <TextBlock Text="运行中" FontSize="11" Foreground="{StaticResource Success}"/>
+                                                                </Border>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+                                                    <Button x:Name="OpenVersionSettingsButton" Content="版本设置" Style="{StaticResource PrimaryButton}" Click="OpenVersionSettings_Click"/>
+                                                    <Button Content="前往下载页新建版本" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="GoDownload_Click"/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
 
-                                        <!-- 新建实例（PCL 模式：进入下载页选择版本安装） -->
+                        <!-- ===== PAGE: VERSION SETTINGS (PCL 风格版本设置) ===== -->
+                        <Grid x:Name="PageVersionSettings" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="#E3E9F1" BorderThickness="0,0,1,0">
+                                <StackPanel Margin="0,18,0,0">
+                                    <RadioButton x:Name="VSOverviewRadio" Content="概览" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="overview" IsChecked="True" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSSettingsRadio" Content="设置" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="settings" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSPathsRadio" Content="路径" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="paths" Checked="VersionSettingsNav_Checked"/>
+                                    <RadioButton x:Name="VSAdvancedRadio" Content="高级" Style="{StaticResource PclSideNavRadio}" GroupName="VersionSettingsNav" Tag="advanced" Checked="VersionSettingsNav_Checked"/>
+                                </StackPanel>
+                            </Border>
+                            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="0">
+                                <StackPanel Margin="20,20,20,20">
+                                    <StackPanel x:Name="VSOverviewPanel">
+                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="56"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="44" Height="44" CornerRadius="10" Background="#4890F5" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="SelectedInstanceNameText" Text="默认实例" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock x:Name="SelectedInstancePathText" Text="—" FontSize="12" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="新建版本" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Margin="0,6,0,10" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="在「下载」页选择一个 dsh 版本（列出最新版本 / 正式版 / 预览版 / 已安装），点击即可在 versions\&lt;id&gt;\ 下创建该版本的独立完整目录：dsh\（程序）、home\（DSH_HOME）、workspace\（工作区）与 version.json（版本配置）。各版本互不影响，可分别登录账号、安装插件和保存会话。"/>
-                                                <Button Content="前往下载页选择版本" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="GoDownload_Click"/>
+                                                <TextBlock Text="个性化" Style="{StaticResource PclSectionTitle}"/>
+                                                <Grid Margin="0,12,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="80"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="图标" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center" Margin="0,0,0,10"/>
+                                                    <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource PclCombo}" Margin="0,0,0,10" IsEnabled="False"><ComboBoxItem Content="自动" IsSelected="True"/></ComboBox>
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="分类" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center"/>
+                                                    <ComboBox Grid.Row="1" Grid.Column="1" Style="{StaticResource PclCombo}" IsEnabled="False"><ComboBoxItem Content="自动" IsSelected="True"/></ComboBox>
+                                                </Grid>
+                                                <WrapPanel Margin="0,14,0,0">
+                                                    <Button Content="修改版本名" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Click="RenameVersionFromSettings_Click"/>
+                                                    <Button x:Name="FavoriteInstanceButton" Content="☆ 收藏" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Padding="16,6" Click="ToggleFavorite_Click"/>
+                                                    <Button Content="打开版本文件夹" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Padding="16,6" Click="OpenInstanceDir_Click"/>
+                                                </WrapPanel>
                                             </StackPanel>
                                         </Border>
-
-                                        <!-- DSH 程序版本（按实例独立，可安装指定版本） -->
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="快捷方式" Style="{StaticResource PclSectionTitle}"/>
+                                                <WrapPanel Margin="0,14,0,0">
+                                                    <Button Content="版本文件夹" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenInstanceDir_Click"/>
+                                                    <Button Content="DSH_HOME" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenHome_Click"/>
+                                                    <Button Content="工作区" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenWorkspace_Click"/>
+                                                    <Button Content="日志目录" Style="{StaticResource SecondaryButton}" Width="128" Height="36" Margin="0,0,10,10" Click="OpenLogs_Click"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel x:Name="VSSettingsPanel" Visibility="Collapsed">
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="DSH 版本管理（独立目录）" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Margin="0,6,0,10" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                           Text="每个独立版本目录（versions\&lt;id&gt;\）自带 dsh\ 程序、home\、workspace\ 与 version.json；自动识别 app 与 versions\*\dsh 下的程序。下方下拉框可为当前版本切换已安装的 DSH 程序；输入版本号并点击「新建独立版本」会在新的 versions\&lt;id&gt;\ 目录中安装一套完整的独立版本。切换程序后需重启 DSH 生效。"/>
+                                                <TextBlock Text="DSH 版本管理（独立目录）" Style="{StaticResource PclSectionTitle}"/>
+                                                <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                           Text="每个独立版本目录（versions\&lt;id&gt;\）自带 dsh\ 程序、home\、workspace\ 与 version.json。下方可切换当前版本使用的 DSH 程序，或输入版本号新建独立版本。"/>
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="90"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="使用版本" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center"/>
+                                                    <ComboBox Grid.Column="1" x:Name="InstanceVersionCombo" Style="{StaticResource PclCombo}" Margin="0,0,8,0" SelectionChanged="InstanceVersionCombo_SelectionChanged"/>
+                                                    <Button Grid.Column="2" Content="重新识别" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="RescanVersions_Click"/>
+                                                </Grid>
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="90"/>
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <TextBlock Grid.Column="0" Text="使用版本" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                    <ComboBox Grid.Column="1" x:Name="InstanceVersionCombo" Margin="10,0,8,0" Height="30" FontSize="12.5" SelectionChanged="InstanceVersionCombo_SelectionChanged"/>
-                                                    <Button Grid.Column="2" Content="重新识别" Style="{StaticResource SecondaryButton}" Padding="9,5" Click="RescanVersions_Click"/>
+                                                    <TextBlock Grid.Column="0" Text="新建版本" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center"/>
+                                                    <TextBox Grid.Column="1" x:Name="InstallVersionBox" Style="{StaticResource FieldBox}" Margin="0,0,8,0" KeyDown="InstallVersionBox_KeyDown" ToolTip="要安装的版本号，例如 0.4.0-rc.2、0.4.0-rc.1 或 latest"/>
+                                                    <Button Grid.Column="2" x:Name="InstallVersionButton" Content="新建独立版本" Style="{StaticResource PrimaryButton}" Click="InstallVersion_Click"/>
                                                 </Grid>
-                                                <Grid Margin="0,10,0,0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="Auto"/>
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBox Grid.Column="0" x:Name="InstallVersionBox" Style="{StaticResource FieldBox}" KeyDown="InstallVersionBox_KeyDown" ToolTip="要安装的版本号，例如 0.4.0-rc.2、0.4.0-rc.1 或 latest"/>
-                                                    <Button Grid.Column="1" x:Name="InstallVersionButton" Content="新建独立版本" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" Click="InstallVersion_Click"/>
-                                                </Grid>
-                                                <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="72" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「新建独立版本」，会在 versions\&lt;id&gt;\ 下创建独立版本目录并安装 dsh 程序。&#x0a;"/>
+                                                <TextBox x:Name="VersionInstallLog" Style="{StaticResource LogBox}" Height="90" Margin="0,10,0,0" Text="[提示] 输入版本号（如 0.4.0-rc.2 或 latest）后点击「新建独立版本」，会在 versions\&lt;id&gt;\ 下创建独立版本目录并安装 dsh 程序。&#x0a;"/>
                                             </StackPanel>
                                         </Border>
-
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="版本启动参数" Style="{StaticResource PclSectionTitle}"/>
+                                                <TextBlock x:Name="SelectedInstanceMetaText" Text="DSH_HOME: — · Profile: web" FontSize="12.5" Foreground="{StaticResource TextSecondary}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                                <Button Content="打开启动器设置" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="GoSettings_Click"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel x:Name="VSPathsPanel" Visibility="Collapsed">
                                         <Border Style="{StaticResource Card}" Margin="0,0,0,14">
                                             <StackPanel>
-                                                <TextBlock Text="版本目录与路径" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                        <Grid Margin="0,14,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="150"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="38"/>
-                                                <RowDefinition Height="38"/>
-                                                <RowDefinition Height="38"/>
-                                                <RowDefinition Height="38"/>
-                                                <RowDefinition Height="38"/>
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="DSH 安装目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
-                                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InstAppText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                            <Button Grid.Row="0" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Click="OpenApp_Click"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="DSH_HOME 数据目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
-                                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InstHomeText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                            <Button Grid.Row="1" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Click="OpenHome_Click"/>
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="工作区根目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
-                                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InstWorkspaceText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                            <Button Grid.Row="2" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Click="OpenWorkspace_Click"/>
-                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="日志目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
-                                            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InstLogsText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                            <Button Grid.Row="3" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Click="OpenLogs_Click"/>
-                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Node 运行时" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
-                                            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="InstNodeText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
-                                        </Grid>
+                                                <TextBlock Text="版本目录与路径" Style="{StaticResource PclSectionTitle}"/>
+                                                <Grid Margin="0,12,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="150"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/><RowDefinition Height="38"/>
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="DSH 安装目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="InstAppText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Row="0" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenApp_Click"/>
+                                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="DSH_HOME 数据目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                                    <TextBlock Grid.Row="1" Grid.Column="1" x:Name="InstHomeText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Row="1" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenHome_Click"/>
+                                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="工作区根目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="InstWorkspaceText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Row="2" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenWorkspace_Click"/>
+                                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="日志目录" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                                    <TextBlock Grid.Row="3" Grid.Column="1" x:Name="InstLogsText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Row="3" Grid.Column="2" Content="打开" Style="{StaticResource SecondaryButton}" Padding="9,4" Click="OpenLogs_Click"/>
+                                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Node 运行时" VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" FontSize="13"/>
+                                                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="InstNodeText" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                            <StackPanel>
+                                                <TextBlock Text="启动命令预览" Style="{StaticResource PclSectionTitle}"/>
+                                                <TextBox x:Name="CommandPreviewBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="86" Text="启动后将在此显示当前版本的实际启动命令。"/>
+                                                <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                           Text="环境变量：DSH_HOME 指向当前版本的数据目录；工作目录为当前版本的 workspace；NODE_OPTIONS 已清空，不继承外部环境的额外参数。"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <Grid>
+                                                    <TextBlock Text="环境自检" Style="{StaticResource PclSectionTitle}" VerticalAlignment="Center"/>
+                                                    <Button Content="运行自检" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="RunSelfCheck_Click"/>
+                                                </Grid>
+                                                <TextBox x:Name="SelfCheckBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="130" Text="尚未运行自检。"/>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
-                                </Border>
+                                    <StackPanel x:Name="VSAdvancedPanel" Visibility="Collapsed">
+                                        <Border Style="{StaticResource Card}">
+                                            <StackPanel>
+                                                <TextBlock Text="高级管理" Style="{StaticResource PclSectionTitle}"/>
+                                                <TextBlock Margin="0,8,0,12" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                           Text="删除版本会永久删除整个版本目录（含 dsh\ 程序、home\ 与 workspace\），该操作不可恢复；默认实例（根目录）受保护不会删除。"/>
+                                                <Button Content="删除此版本" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="DeleteInstance_Click"/>
+                                                <TextBox x:Name="InstanceNameBox" Style="{StaticResource FieldBox}" Visibility="Collapsed" KeyDown="InstanceNameBox_KeyDown"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
 
-                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="环境自检" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center"/>
-                                            <Button Content="运行自检" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" Click="RunSelfCheck_Click"/>
-                                        </Grid>
-                                        <TextBlock Margin="0,10,0,0" FontSize="12.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="检查 DSH 程序入口与版本、DSH_HOME 是否为独立目录、工作区分类目录是否齐全，以及启动器配置路径。结果会显示在下方并写入日志。"/>
-                                        <TextBox x:Name="SelfCheckBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="150" Text="尚未运行自检。"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                    <StackPanel>
-                                        <TextBlock Text="启动命令预览" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                        <TextBox x:Name="CommandPreviewBox" Style="{StaticResource LogBox}" Margin="0,10,0,0" Height="86"
-                                                 Text="启动后将在此显示当前实例的实际启动命令。"/>
-                                        <TextBlock Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="环境变量：DSH_HOME 指向当前实例的数据目录；工作目录为当前实例的 workspace；NODE_OPTIONS 已清空，不继承外部环境的额外参数。"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource Card}">
-                                    <StackPanel>
-                                        <TextBlock Text="工作区分类目录" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                        <TextBlock Margin="0,6,0,10" FontSize="12.5" Foreground="{StaticResource TextSecondary}" Text="DSH 启动后的默认工作目录为 workspace，所有文件与临时文件请放在对应分类里。"/>
-                                        <WrapPanel>
-                                            <Button Content="projects · 项目代码" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="projects" Click="OpenWorkspaceSub_Click"/>
-                                            <Button Content="documents · 文档资料" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="documents" Click="OpenWorkspaceSub_Click"/>
-                                            <Button Content="data · 数据输入" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="data" Click="OpenWorkspaceSub_Click"/>
-                                            <Button Content="outputs · 产出结果" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="outputs" Click="OpenWorkspaceSub_Click"/>
-                                            <Button Content="files · 文件" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="files" Click="OpenWorkspaceSub_Click"/>
-                                            <Button Content="temp · 临时文件" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" Tag="temp" Click="OpenWorkspaceSub_Click"/>
-                                        </WrapPanel>
-                                    </StackPanel>
-                                </Border>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </ScrollViewer>
-
-                        <!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
+<!-- ===== PAGE: DOWNLOAD（PCL 风格：左侧分类 + 右侧版本卡片，点击版本即安装并新建实例） ===== -->
                         <Grid x:Name="PageDownload" Visibility="Collapsed" Margin="0">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -814,63 +867,101 @@
                             </Border>
                         </Grid>
 
-                        <!-- ===== PAGE: SETTINGS ===== -->
-                        <ScrollViewer x:Name="PageSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0">
-                            <StackPanel Margin="20,20,20,20">
-                                <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                    <StackPanel>
-                                        <TextBlock Text="启动设置" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
-                                        <Grid Margin="0,16,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="190"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
-                                                <TextBlock Text="启动模式（Profile）" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="仅支持 web：当前 dsh 无 tui profile；headless 为一次性命令行任务模式，请到「终端」页执行" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap" MaxWidth="260"/>
-                                            </StackPanel>
-                                            <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Margin="0,0,0,12" Height="32" FontSize="13" IsEnabled="False">
-                                                <ComboBoxItem Content="web" IsSelected="True"/>
-                                            </ComboBox>
-                                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
-                                                <TextBlock Text="监听端口" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="0 表示由系统自动分配空闲端口" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0"/>
-                                            </StackPanel>
-                                            <TextBox Grid.Row="1" Grid.Column="1" x:Name="PortBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12" Text="0"/>
-                                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
-                                                <TextBlock Text="额外参数" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="追加到启动命令末尾，例如 --host 127.0.0.1" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0"/>
-                                            </StackPanel>
-                                            <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExtraArgsBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12" Text=""/>
-                                            <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,0,12" VerticalAlignment="Center">
-                                                <TextBlock Text="插件下载代理（可选）" FontSize="13" Foreground="{StaticResource TextPrimary}"/>
-                                                <TextBlock Text="留空时直连；需要时填写 HTTP 代理地址（如 http://127.0.0.1:7890）" FontSize="11.5" Foreground="{StaticResource TextSecondary}" Margin="0,2,0,0" TextWrapping="Wrap"/>
-                                            </StackPanel>
-                                            <TextBox Grid.Row="3" Grid.Column="1" x:Name="ProxyBox" Style="{StaticResource FieldBox}" Margin="0,0,0,12" Text=""/>
-                                            <CheckBox Grid.Row="4" Grid.Column="1" x:Name="AutoOpenCheck" Content="就绪后自动在默认浏览器打开网页界面" FontSize="13" Foreground="{StaticResource TextPrimary}" IsChecked="True" Margin="0,0,0,8"/>
-                                            <CheckBox Grid.Row="5" Grid.Column="1" x:Name="StopOnCloseCheck" Content="关闭启动器时自动停止 DSH 进程" FontSize="13" Foreground="{StaticResource TextPrimary}" IsChecked="True"/>
-                                        </Grid>
+                                                <!-- ===== PAGE: SETTINGS (PCL 风格启动器设置) ===== -->
+                        <Grid x:Name="PageSettings" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="#FEFEFE" BorderBrush="#E3E9F1" BorderThickness="0,0,1,0">
+                                <StackPanel Margin="0,18,0,0">
+                                    <RadioButton x:Name="SettingsNavStart" Content="启动" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="start" IsChecked="True" Checked="SettingsNav_Checked"/>
+                                    <RadioButton x:Name="SettingsNavNetwork" Content="网络" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="network" Checked="SettingsNav_Checked"/>
+                                    <RadioButton x:Name="SettingsNavOther" Content="其他" Style="{StaticResource PclSideNavRadio}" GroupName="LauncherSettingsNav" Tag="other" Checked="SettingsNav_Checked"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Column="1">
+                                <Grid.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#D8E8F9" Offset="0"/>
+                                        <GradientStop Color="#CFE9F7" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Grid.Background>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
+                                    <StackPanel Margin="20,20,20,20">
+                                        <StackPanel x:Name="SettingsStartPanel">
+                                            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                                                <StackPanel>
+                                                    <TextBlock Text="启动选项" Style="{StaticResource PclSectionTitle}"/>
+                                                    <Grid Margin="0,14,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+                                                        <TextBlock Grid.Row="0" Grid.Column="0" Text="启动模式（Profile）" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <ComboBox Grid.Row="0" Grid.Column="1" x:Name="SettingsProfileCombo" Style="{StaticResource PclCombo}" Margin="0,0,0,12" IsEnabled="False">
+                                                            <ComboBoxItem Content="web" IsSelected="True"/>
+                                                        </ComboBox>
+                                                        <TextBlock Grid.Row="1" Grid.Column="0" Text="监听端口" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="PortBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text="0"/>
+                                                        <TextBlock Grid.Row="2" Grid.Column="0" Text="额外参数" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center" Margin="0,0,0,12"/>
+                                                        <TextBox Grid.Row="2" Grid.Column="1" x:Name="ExtraArgsBox" Style="{StaticResource FieldBox}" Height="34" Margin="0,0,0,12" Text=""/>
+                                                        <CheckBox Grid.Row="3" Grid.Column="1" x:Name="AutoOpenCheck" Content="就绪后自动在默认浏览器打开网页界面" FontSize="13" Foreground="#343D4A" IsChecked="True" Margin="0,4,0,0"/>
+                                                    </Grid>
+                                                    <TextBlock Margin="0,10,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="仅支持 web：当前 dsh 无 tui profile；headless 为一次性命令行任务模式，请在「终端」页执行。端口 0 表示由系统自动分配空闲端口；修改端口或额外参数后需重启 DSH 生效。"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="版本管理" Style="{StaticResource PclSectionTitle}"/>
+                                                    <TextBlock Margin="0,8,0,12" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="每个版本使用独立的 versions\&lt;id&gt;\ 目录（dsh\ 程序 + home\ + workspace\ + version.json）。"/>
+                                                    <Button Content="打开版本管理" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Click="GoInstances_Click"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="SettingsNetworkPanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="网络与代理" Style="{StaticResource PclSectionTitle}"/>
+                                                    <Grid Margin="0,14,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="150"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="插件下载代理（可选）" FontSize="13" Foreground="#343D4A" VerticalAlignment="Center"/>
+                                                        <TextBox Grid.Column="1" x:Name="ProxyBox" Style="{StaticResource FieldBox}" Height="34" Text=""/>
+                                                    </Grid>
+                                                    <TextBlock Margin="0,10,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="留空时直连；需要时填写 HTTP 代理地址（如 http://127.0.0.1:7890）。"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel x:Name="SettingsOtherPanel" Visibility="Collapsed">
+                                            <Border Style="{StaticResource Card}">
+                                                <StackPanel>
+                                                    <TextBlock Text="其他" Style="{StaticResource PclSectionTitle}"/>
+                                                    <CheckBox x:Name="StopOnCloseCheck" Content="关闭启动器时自动停止 DSH 进程" FontSize="13" Foreground="#343D4A" IsChecked="True" Margin="0,14,0,0"/>
+                                                    <TextBlock Margin="0,10,0,0" FontSize="11.5" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
+                                                               Text="端口 / 额外参数 / 自动打开属于当前选中的版本，保存在 launcher\instances.json；代理与关闭行为为全局设置，保存在 launcher\config.json。"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </StackPanel>
                                         <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
                                             <Button Content="保存设置" Style="{StaticResource PrimaryButton}" Click="SaveSettings_Click"/>
                                             <Button Content="恢复默认" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="ResetSettings_Click"/>
                                             <TextBlock x:Name="SettingsHintText" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12" Foreground="{StaticResource Success}"/>
                                         </StackPanel>
-                                        <TextBlock Margin="0,12,0,0" FontSize="12" Foreground="{StaticResource TextSecondary}" TextWrapping="Wrap"
-                                                   Text="端口 / 额外参数 / 自动打开 属于当前选中的实例，保存在 launcher\instances.json；代理与关闭行为为全局设置，保存在 launcher\config.json。修改端口或额外参数后需要重启 DSH 才会生效。&#x0a;说明：此版本 dsh 不提供 tui profile；headless 是单次命令行任务模式（不启动网页），请在「终端」页执行 dsh --profile headless &quot;任务内容&quot;。"/>
                                     </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </ScrollViewer>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
 
-                        <!-- ===== PAGE: TOOLS ===== -->
+<!-- ===== PAGE: TOOLS ===== -->
                         <ScrollViewer x:Name="PageTools" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="0">
                             <StackPanel Margin="20,20,20,20">
                                 <Border Style="{StaticResource Card}" Margin="0,0,0,14">
@@ -913,7 +1004,7 @@
                                     <StackPanel>
                                         <TextBlock Text="关于此启动器" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}"/>
                                         <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="#44546A" TextWrapping="Wrap" LineHeight="21"
-                                                   Text="DSH Launcher NEO 2.5.2 · 多版本管理（像游戏启动器一样管理多个相互隔离的 DSH 版本：每个版本拥有独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、DSH_HOME（home\）、workspace\ 与 version.json）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件自动安装（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                   Text="DSH Launcher NEO 2.6.0 · 多版本管理（像游戏启动器一样管理多个相互隔离的 DSH 版本：每个版本拥有独立的 versions\&lt;id&gt;\ 目录，包含 dsh\ 程序、DSH_HOME（home\）、workspace\ 与 version.json）、启动/停止/重启、实时日志、隔离终端、插件管理与插件市场、操作约定插件自动安装（会话第一轮上下文注入），并可在启动器重新打开后自动接管当前目录此前启动的 DSH 进程。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
