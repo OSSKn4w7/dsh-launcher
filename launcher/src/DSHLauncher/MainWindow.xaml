@@ -221,7 +221,7 @@
                                 </Grid>
                             </Border>
                         </Grid>
-<!-- ===== PAGE: INSTANCE / PCL 风格版本选择 ===== -->
+<!-- ===== PAGE: INSTANCE / 版本选择（PCL2 风格：文件夹侧栏 + 版本卡片列表） ===== -->
                         <Grid x:Name="PageInstance" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="230"/>
@@ -249,108 +249,67 @@
                             <Grid Grid.Column="1" Background="{DynamicResource ColorBrushPageBg}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0">
                                     <StackPanel Margin="20,20,20,20">
-                                        <Border Style="{StaticResource Card}" Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush5}" BorderThickness="1.5" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <TextBlock Text="收藏夹" Style="{StaticResource PclSectionTitle}" Margin="2,0,0,6"/>
-                                                <ListBox x:Name="FavoriteListBox" BorderThickness="0" Background="Transparent" SelectionChanged="FavoriteListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                                    <ListBox.ItemContainerStyle>
-                                                        <Style TargetType="ListBoxItem">
-                                                            <Setter Property="Padding" Value="4,5"/>
-                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                                            <Setter Property="Template">
-                                                                <Setter.Value>
-                                                                    <ControlTemplate TargetType="ListBoxItem">
-                                                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                                            <ContentPresenter/>
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/></Trigger>
-                                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush7}"/></Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </Setter.Value>
-                                                            </Setter>
-                                                        </Style>
-                                                    </ListBox.ItemContainerStyle>
-                                                    <ListBox.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="Auto"/>
-                                                                    <ColumnDefinition Width="*"/>
-                                                                </Grid.ColumnDefinitions>
-                                                                <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ColorBrush4}" Margin="0,0,10,0">
-                                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                                </Border>
-                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                    <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush1}" TextTrimming="CharacterEllipsis"/>
-                                                                    <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="{DynamicResource ColorBrushGray3}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                                                </StackPanel>
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ListBox.ItemTemplate>
-                                                </ListBox>
-                                                <TextBlock x:Name="FavoriteEmptyText" Text="暂无收藏版本" FontSize="12" Foreground="{DynamicResource ColorBrushGray3}" Margin="4,8,0,4"/>
+                                        <Grid Margin="2,0,2,10">
+                                            <TextBlock Text="版本列表" Style="{StaticResource PclSectionTitle}" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <TextBox x:Name="InstanceSearchBox" Width="200" Style="{StaticResource FieldBox}" TextChanged="InstanceSearchBox_TextChanged" ToolTip="按名称 / 版本 / 目录搜索版本"/>
+                                                <Button Content="重新识别" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="RescanVersions_Click"/>
                                             </StackPanel>
-                                        </Border>
-                                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
-                                            <StackPanel>
-                                                <Grid Margin="2,0,2,6">
-                                                    <TextBlock Text="版本列表" Style="{StaticResource PclSectionTitle}"/>
-                                                    <TextBlock x:Name="InstanceCountText" HorizontalAlignment="Right" FontSize="12" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Text="1 个"/>
-                                                </Grid>
-                                                <ListBox x:Name="InstanceListBox" BorderThickness="0" Background="Transparent" Height="330"
-                                                         SelectionChanged="InstanceListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                                    <ListBox.ItemContainerStyle>
-                                                        <Style TargetType="ListBoxItem">
-                                                            <Setter Property="Padding" Value="4,6"/>
-                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                                                            <Setter Property="Template">
-                                                                <Setter.Value>
-                                                                    <ControlTemplate TargetType="ListBoxItem">
-                                                                        <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
-                                                                            <ContentPresenter/>
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/></Trigger>
-                                                                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush7}"/></Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </Setter.Value>
-                                                            </Setter>
-                                                        </Style>
-                                                    </ListBox.ItemContainerStyle>
-                                                    <ListBox.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="Auto"/>
-                                                                    <ColumnDefinition Width="*"/>
-                                                                    <ColumnDefinition Width="Auto"/>
-                                                                </Grid.ColumnDefinitions>
-                                                                <Border Width="32" Height="32" CornerRadius="8" Background="{DynamicResource ColorBrush4}" Margin="0,0,10,0">
-                                                                    <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <ListBox x:Name="InstanceListBox" BorderThickness="0" Background="Transparent"
+                                                 SelectionChanged="InstanceListBox_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Margin" Value="0,0,0,8"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="bd" Background="#FFFFFF" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="{TemplateBinding Margin}">
+                                                                    <ContentPresenter/>
                                                                 </Border>
-                                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                    <StackPanel Orientation="Horizontal">
-                                                                        <TextBlock Text="{Binding FavoriteMark}" Foreground="#F5A623" FontSize="12" Margin="0,1,4,0"/>
-                                                                        <TextBlock Text="{Binding DisplayName}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush1}" TextTrimming="CharacterEllipsis"/>
-                                                                    </StackPanel>
-                                                                    <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="{DynamicResource ColorBrushGray3}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                                                </StackPanel>
-                                                                <Border Grid.Column="2" Background="#E8F7EF" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
-                                                                    <TextBlock Text="运行中" FontSize="11" Foreground="{StaticResource Success}"/>
-                                                                </Border>
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ListBox.ItemTemplate>
-                                                </ListBox>
-                                                <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
-                                                    <Button x:Name="OpenVersionSettingsButton" Content="版本设置" Style="{StaticResource PrimaryButton}" Click="OpenVersionSettings_Click"/>
-                                                    <Button Content="前往下载页新建版本" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="GoDownload_Click"/>
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/></Trigger>
+                                                                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ColorBrush4}"/><Setter TargetName="bd" Property="BorderThickness" Value="1.5"/></Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Width="40" Height="40" CornerRadius="9" Background="{DynamicResource ColorBrush4}" Margin="0,0,12,0">
+                                                            <TextBlock Text="DS" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush1}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding VersionText}" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                            <TextBlock Text="{Binding DirText}" FontSize="11" Foreground="{DynamicResource ColorBrushGray3}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                                                        </StackPanel>
+                                                        <Border Grid.Column="2" Background="#E8F7EF" CornerRadius="8" Padding="7,2" VerticalAlignment="Center" Visibility="{Binding RunningVisibility}">
+                                                            <TextBlock Text="运行中" FontSize="11" Foreground="{StaticResource Success}"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="3" Text="{Binding FavoriteMark}" Foreground="#F5A623" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                                        <Button Grid.Column="4" Tag="{Binding Id}" Click="RowSettings_Click" Content="⚙" Width="32" Height="32" Margin="10,0,0,0" Style="{StaticResource ToolButton}" ToolTip="版本设置"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                        <TextBlock x:Name="InstanceCountText" HorizontalAlignment="Right" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,4,0,0" Text="1 个"/>
+                                        <StackPanel x:Name="InstanceEmptyPanel" Orientation="Vertical" HorizontalAlignment="Left" Margin="2,10,0,0" Visibility="Collapsed">
+                                            <TextBlock x:Name="InstanceEmptyText" Text="还没有任何版本，去下载页安装一个吧。" FontSize="12.5" Foreground="{DynamicResource ColorBrushGray3}"/>
+                                            <Button Content="去下载" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="GoDownload_Click"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>
                             </Grid>

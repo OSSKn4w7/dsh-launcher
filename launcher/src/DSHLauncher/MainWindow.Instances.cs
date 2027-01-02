@@ -13,6 +13,7 @@ public sealed class InstanceListItem
     public string DisplayName { get; set; } = "";
     public string FavoriteMark { get; set; } = "";
     public string DirText { get; set; } = "";
+    public string VersionText { get; set; } = "";
     public Visibility RunningVisibility { get; set; } = Visibility.Collapsed;
 }
 
@@ -532,32 +533,29 @@ public partial class MainWindow
 
     private void RefreshInstanceListUi()
     {
-        if (InstanceListBox == null || _registry.Instances.Count == 0) return;
+        if (InstanceListBox == null) return;
         var running = IsRunning;
-        var items = _registry.Instances.Select(e => new InstanceListItem
-        {
-            Id = e.Id,
-            DisplayName = e.Name,
-            FavoriteMark = e.Favorite ? "★" : "",
-            DirText = ResolveInstanceDir(e),
-            RunningVisibility = running && ReferenceEquals(e, _activeInstance) ? Visibility.Visible : Visibility.Collapsed,
-        }).ToList();
+        var keyword = (InstanceSearchBox?.Text ?? "").Trim();
+        var items = _registry.Instances
+            .Where(e => keyword.Length == 0
+                        || (e.Name ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                        || (e.DshVersion ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                        || ResolveInstanceDir(e).Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .Select(e => new InstanceListItem
+            {
+                Id = e.Id,
+                DisplayName = e.Name,
+                FavoriteMark = e.Favorite ? "★" : "",
+                DirText = ResolveInstanceDir(e),
+                VersionText = $"dsh {ReadEntryDshVersion(e)} · {(string.IsNullOrWhiteSpace(e.Profile) ? "web" : e.Profile)} · {(running && ReferenceEquals(e, _activeInstance) ? "运行中" : "未运行")}",
+                RunningVisibility = running && ReferenceEquals(e, _activeInstance) ? Visibility.Visible : Visibility.Collapsed,
+            }).ToList();
 
         _refreshingInstances = true;
         try
         {
             InstanceListBox.ItemsSource = items;
             InstanceListBox.SelectedItem = items.FirstOrDefault(x => x.Id == _activeInstance.Id);
-            if (FavoriteListBox != null)
-            {
-                var favs = items.Where(x => !string.IsNullOrEmpty(x.Id) && _registry.Instances.Any(e => e.Id == x.Id && e.Favorite)).ToList();
-                // InstanceListItem.FavoriteMark 已表示收藏，直接复用收藏标记过滤
-                favs = items.Where(x => !string.IsNullOrEmpty(x.FavoriteMark)).ToList();
-                FavoriteListBox.ItemsSource = favs;
-                FavoriteListBox.SelectedItem = favs.FirstOrDefault(x => x.Id == _activeInstance.Id);
-                if (FavoriteEmptyText != null)
-                    FavoriteEmptyText.Visibility = favs.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            }
             if (FolderPathText != null) FolderPathText.Text = _rootDir;
         }
         finally
@@ -565,8 +563,8 @@ public partial class MainWindow
             _refreshingInstances = false;
         }
         if (InstanceCountText != null) InstanceCountText.Text = $"{items.Count} 个";
+        if (InstanceEmptyPanel != null) InstanceEmptyPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
-
     private void UpdateInstanceDetailUi()
     {
         if (SelectedInstanceNameText == null) return;
@@ -584,16 +582,26 @@ public partial class MainWindow
     {
         if (_refreshingInstances || !IsLoaded) return;
         if (InstanceListBox.SelectedItem is InstanceListItem item)
+        {
             SelectInstanceById(item.Id);
+            GoHome();
+        }
     }
 
-    private void FavoriteListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void RowSettings_Click(object sender, RoutedEventArgs e)
     {
-        if (_refreshingInstances || !IsLoaded) return;
-        if (FavoriteListBox.SelectedItem is InstanceListItem item)
-            SelectInstanceById(item.Id);
+        if (sender is FrameworkElement fe && fe.Tag is string id)
+        {
+            SelectInstanceById(id, false);
+            OpenVersionSettings_Click(sender, e);
+        }
     }
 
+    private void InstanceSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        RefreshInstanceListUi();
+    }
     private void OpenVersionSettings_Click(object sender, RoutedEventArgs e)
     {
         if (PageVersionSettings == null || _activeInstance == null) return;
