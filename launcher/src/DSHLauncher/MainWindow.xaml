@@ -678,10 +678,12 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="版本名称" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimary}"/>
                                         <TextBox Grid.Column="1" x:Name="DownloadInstanceNameBox" Style="{StaticResource FieldBox}" Margin="10,0,8,0" ToolTip="留空则使用版本号作为版本名"/>
                                         <Button Grid.Column="2" Content="刷新列表" Style="{StaticResource SecondaryButton}" Padding="10,6" Click="DownloadRefresh_Click"/>
+                                        <Button Grid.Column="3" Content="任务管理" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="8,0,0,0" Click="TaskManager_Click" ToolTip="查看下载与删除任务的实时进度"/>
                                     </Grid>
                                 </Border>
                                 <ScrollViewer Grid.Row="1" Margin="20,0,20,20" VerticalScrollBarVisibility="Auto">
@@ -730,6 +732,60 @@
                             </Grid>
                         </Grid>
 
+                        
+                        <!-- ===== PAGE: TASKS（任务管理：左汇总、右任务卡片） ===== -->
+                        <Grid x:Name="PageTasks" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="300"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource ColorBrushSurface}" BorderBrush="{DynamicResource ColorBrushCardBorder}" BorderThickness="0,0,1,0">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,30">
+                                    <TextBlock Text="总进度" FontSize="15" Foreground="{DynamicResource ColorBrush3}" HorizontalAlignment="Center"/>
+                                    <Border Width="230" Height="2" Background="{DynamicResource ColorBrush3}" Margin="0,10,0,14" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TaskTotalPercentText" Text="0.00 %" FontSize="30" Foreground="{DynamicResource ColorBrush1}" HorizontalAlignment="Center" Margin="0,0,0,44"/>
+                                    <TextBlock Text="下载速度" FontSize="15" Foreground="{DynamicResource ColorBrush3}" HorizontalAlignment="Center"/>
+                                    <Border Width="230" Height="2" Background="{DynamicResource ColorBrush3}" Margin="0,10,0,14" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TaskSpeedText" Text="—" FontSize="30" Foreground="{DynamicResource ColorBrush1}" HorizontalAlignment="Center" Margin="0,0,0,44"/>
+                                    <TextBlock Text="剩余文件" FontSize="15" Foreground="{DynamicResource ColorBrush3}" HorizontalAlignment="Center"/>
+                                    <Border Width="230" Height="2" Background="{DynamicResource ColorBrush3}" Margin="0,10,0,14" HorizontalAlignment="Center"/>
+                                    <TextBlock x:Name="TaskRemainingText" Text="0" FontSize="30" Foreground="{DynamicResource ColorBrush1}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Grid.Column="1" Background="{DynamicResource ColorBrushPageBg}">
+                                <TextBlock x:Name="TaskEmptyText" Text="暂无任务" FontSize="14" Foreground="{DynamicResource ColorBrushGray3}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,40,0,0"/>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="20,20,20,20">
+                                    <ItemsControl x:Name="TaskList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="20,14,20,16">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource ColorBrush1}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,40,0"/>
+                                                            <Button Content="✕" HorizontalAlignment="Right" VerticalAlignment="Top" Style="{StaticResource ToolButton}" Click="TaskCancel_Click" Visibility="{Binding CancelVisibility}" ToolTip="取消任务" Padding="6,2"/>
+                                                        </Grid>
+                                                        <ItemsControl ItemsSource="{Binding Steps}" Margin="0,10,0,0">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Grid Margin="0,3,0,3">
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="56"/>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                        </Grid.ColumnDefinitions>
+                                                                        <TextBlock Text="{Binding PercentText}" Foreground="{DynamicResource ColorBrush3}" FontSize="13"/>
+                                                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" Foreground="{DynamicResource ColorBrush1}" TextTrimming="CharacterEllipsis"/>
+                                                                    </Grid>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
                         <Grid x:Name="PageSettings" Visibility="Collapsed">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="200"/>
@@ -897,7 +953,11 @@
                 </Grid>
             </Grid>
 
-                <!-- PCL 风格应用内模态弹窗（遮罩 + 白色圆角卡片，不是独立窗口） -->
+                                <!-- 应用内 toast（左下角浮出，几秒后自动隐藏） -->
+                <Border x:Name="ToastBorder" Grid.Row="1" Visibility="Collapsed" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="20,0,0,24" Background="{DynamicResource ColorBrush3}" CornerRadius="4" Padding="14,9" Panel.ZIndex="90" IsHitTestVisible="False">
+                    <TextBlock x:Name="ToastText" Foreground="White" FontSize="13.5"/>
+                </Border>
+<!-- PCL 风格应用内模态弹窗（遮罩 + 白色圆角卡片，不是独立窗口） -->
                 <Grid x:Name="ModalOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#66000000" Panel.ZIndex="100">
                     <Border x:Name="ModalCard" Width="430" Background="White" CornerRadius="12" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Border.RenderTransform>

@@ -325,6 +325,9 @@ public partial class MainWindow
         var fullDir = Path.Combine(_rootDir, relDir);
         var programDir = Path.Combine(fullDir, "dsh");
 
+        var task = CreateInstallTask($"DSH 版本安装: {name}");
+        OpenTaskManager();
+
         _versionCreating = true;
         try
         {
@@ -333,11 +336,20 @@ public partial class MainWindow
             log?.Invoke($"[安装] 正在创建独立版本目录：{fullDir}");
             log?.Invoke($"[安装] 正在安装 @deepseek-ai/dsh@{spec} 到 dsh\\ ...");
 
-            var (exitCode, _) = await RunNpmInstallAsync(programDir, spec);
+            var (exitCode, _) = await RunNpmInstallAsync(programDir, spec, null, task);
             if (exitCode != 0)
             {
                 log?.Invoke($"[失败] npm 退出码 {exitCode}，版本创建未完成。");
                 TryDeleteDirectorySafe(fullDir);
+                if (task.CancelRequested)
+                {
+                    log?.Invoke("[取消] 已取消安装并清理未完成的版本目录。");
+                    CancelTask(task);
+                }
+                else
+                {
+                    FailTask(task, $"{task.Title} 失败，详情见运行日志");
+                }
                 return (false, null);
             }
 
@@ -346,6 +358,7 @@ public partial class MainWindow
             {
                 log?.Invoke("[失败] 安装完成但未找到 @deepseek-ai/dsh/package.json，目录已清理。");
                 TryDeleteDirectorySafe(fullDir);
+                FailTask(task, $"{task.Title} 失败，详情见运行日志");
                 return (false, null);
             }
 
@@ -368,6 +381,7 @@ public partial class MainWindow
             _versionCreating = false;
             SelectInstanceById(id, false);
             AppendLog($"[版本] 已创建独立版本「{name}」(dsh {ver})：{fullDir}");
+            CompleteTask(task, $"版本「{name}」安装完成！");
             return (true, entry);
         }
         catch (Exception ex)
@@ -375,6 +389,8 @@ public partial class MainWindow
             log?.Invoke($"[失败] 创建独立版本异常: {ex.Message}");
             AppendLog($"[版本] 创建独立版本失败: {ex.Message}");
             TryDeleteDirectorySafe(fullDir);
+            if (task.CancelRequested) CancelTask(task);
+            else FailTask(task, $"{task.Title} 失败，详情见运行日志");
             return (false, null);
         }
         finally
@@ -462,16 +478,23 @@ public partial class MainWindow
         if (confirm != MessageBoxResult.Yes) return;
 
         var name = _activeInstance.Name;
+        var task = CreateDeleteTask($"DSH 版本删除: {name}");
+        OpenTaskManager();
         _versionCreating = true;
         try
         {
             AppendLog($"[版本] 正在删除版本目录（含 node_modules，可能需要几秒）：{full}");
-            // 版本目录包含完整 dsh\node_modules，必须在后台线程递归删除，避免界面“未响应”
-            await Task.Run(() => DeleteDirectoryRobust(full));
+            // 版本目录包含完整 dsh\node_modules，必须在后台线程逐文件删除并上报真实进度，避免界面“未响应”
+            await Task.Run(() => DeleteDirectoryWithProgress(full, (done, total) =>
+            {
+                Dispatcher.BeginInvoke(new Action(() => ApplyDeleteProgress(task, done, total)));
+            }));
             AppendLog($"[版本] 版本目录已删除：{full}");
         }
         catch (Exception ex)
         {
+            _versionCreating = false;
+            FailTask(task, $"版本「{name}」删除失败！");
             AppendLog($"[版本] 删除版本目录失败: {ex.Message}");
             return;
         }
@@ -492,6 +515,7 @@ public partial class MainWindow
         UpdateTerminalPrompt();
         LoadSettingsToUi();
         AppendLog($"[版本] 已删除版本「{name}」并切换到「{_activeInstance.Name}」");
+        CompleteTask(task, $"版本「{name}」已删除！");
         _ = EnsureContractPluginInstalledAsync();
     }
 

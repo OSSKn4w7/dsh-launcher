@@ -291,7 +291,16 @@ public partial class MainWindow
         return "npm.cmd";
     }
 
-    private async Task<(int ExitCode, string Output)> RunNpmInstallAsync(string prefixDir, string versionSpec, string? proxyOverride = null)
+    private static bool IsNpmNoise(string line)
+    {
+        return line.StartsWith("npm silly", StringComparison.Ordinal)
+            || line.StartsWith("npm http", StringComparison.Ordinal)
+            || line.StartsWith("npm timing", StringComparison.Ordinal)
+            || line.StartsWith("npm verbose", StringComparison.Ordinal)
+            || line.StartsWith("npm info", StringComparison.Ordinal);
+    }
+
+    private async Task<(int ExitCode, string Output)> RunNpmInstallAsync(string prefixDir, string versionSpec, string? proxyOverride = null, LauncherTask? task = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -311,6 +320,17 @@ public partial class MainWindow
         psi.ArgumentList.Add("--prefer-online");
         psi.ArgumentList.Add("--no-audit");
         psi.ArgumentList.Add("--no-fund");
+        // 任务模式：独立缓存目录（清点真实下载的 tarball）+ 详细日志（提供依赖树规模与下载完成事件）。
+        NpmInstallProbe? probe = null;
+        if (task != null)
+        {
+            Directory.CreateDirectory(task.CacheDir);
+            probe = new NpmInstallProbe(task.CacheDir);
+            psi.ArgumentList.Add("--cache");
+            psi.ArgumentList.Add(task.CacheDir);
+            psi.ArgumentList.Add("--loglevel");
+            psi.ArgumentList.Add("silly");
+        }
         psi.Environment["NODE_OPTIONS"] = "";
         psi.Environment.Remove("NODE_PATH");
         var proxy = proxyOverride ?? _config.Proxy;
@@ -325,30 +345,48 @@ public partial class MainWindow
         proc.OutputDataReceived += (_, e) =>
         {
             if (e.Data == null) return;
-            lock (output) output.AppendLine(e.Data);
-            _ = Dispatcher.BeginInvoke(new Action(() => AppendVersionLog(e.Data)));
+            var line = e.Data;
+            if (task != null && IsNpmNoise(line)) return;
+            lock (output) output.AppendLine(line);
+            _ = Dispatcher.BeginInvoke(new Action(() => AppendVersionLog(line)));
         };
         proc.ErrorDataReceived += (_, e) =>
         {
             if (e.Data == null) return;
-            lock (output) output.AppendLine(e.Data);
-            _ = Dispatcher.BeginInvoke(new Action(() => AppendVersionLog("[err] " + e.Data)));
+            var line = e.Data;
+            if (probe != null) probe.Parse(line);
+            if (task != null && IsNpmNoise(line)) return;
+            lock (output) output.AppendLine(line);
+            _ = Dispatcher.BeginInvoke(new Action(() => AppendVersionLog("[err] " + line)));
         };
 
         proc.Start();
         proc.BeginOutputReadLine();
         proc.BeginErrorReadLine();
+        if (task != null && probe != null)
+        {
+            task.CancelAction = () =>
+            {
+                task.CancelRequested = true;
+                try { if (!proc.HasExited) proc.Kill(true); } catch { /* 进程可能刚好退出 */ }
+            };
+            task.NotifyChanged();
+            _ = Task.Run(() => MonitorInstallAsync(task, probe, proc));
+        }
         using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+        int exitCode;
         try
         {
             await proc.WaitForExitAsync(cts.Token);
+            exitCode = proc.ExitCode;
         }
         catch (OperationCanceledException)
         {
             try { proc.Kill(true); } catch { }
             AppendVersionLog("[超时] npm 安装超过 10 分钟，已终止。");
-            return (-1, output.ToString());
+            exitCode = -1;
         }
-        return (proc.ExitCode, output.ToString());
+        if (task != null) TryDeleteDir(task.CacheDir);
+        return (exitCode, output.ToString());
     }
 }

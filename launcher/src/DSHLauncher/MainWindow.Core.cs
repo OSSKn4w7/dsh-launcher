@@ -186,6 +186,7 @@ public partial class MainWindow : Window
 
     private void LoadSettingsToUi()
     {
+        InitTaskManager();
         _loading = true;
         try
         {
@@ -592,6 +593,7 @@ public partial class MainWindow : Window
         PageDownload.Visibility = shown == PageDownload ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = shown == PageSettings ? Visibility.Visible : Visibility.Collapsed;
         PageTools.Visibility = shown == PageTools ? Visibility.Visible : Visibility.Collapsed;
+        if (PageTasks != null) PageTasks.Visibility = shown == PageTasks ? Visibility.Visible : Visibility.Collapsed;
         if (PageVersionSettings != null) PageVersionSettings.Visibility = shown == PageVersionSettings ? Visibility.Visible : Visibility.Collapsed;
         // 主侧栏（实例详情 / 启动按钮 / 版本选择与版本设置入口）只在启动页显示，其他页面与子页面整页铺满。
         var isHome = ReferenceEquals(shown, PageHome);
@@ -657,6 +659,11 @@ public partial class MainWindow : Window
 
     private void SubHeaderBack_Click(object sender, RoutedEventArgs e)
     {
+        if (PageTasks != null && PageTasks.Visibility == Visibility.Visible && ReferenceEquals(_currentPage, PageTasks))
+        {
+            BackFromTaskManager();
+            return;
+        }
         if (PageVersionSettings != null && PageVersionSettings.Visibility == Visibility.Visible)
         {
             // 从版本选择行内 ⚙ 进入的退回版本选择；从启动页侧栏进入的退回启动页。
