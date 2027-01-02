@@ -19,6 +19,7 @@ public partial class MainWindow
         }
         if (!Directory.Exists(_homeDir)) Directory.CreateDirectory(_homeDir);
         if (!Directory.Exists(_workspaceDir)) Directory.CreateDirectory(_workspaceDir);
+        MigrateLegacyDefaultWorkspace();
 
         try
         {

@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>DSH Launcher</AssemblyName>
     <RootNamespace>DSHLauncher</RootNamespace>
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

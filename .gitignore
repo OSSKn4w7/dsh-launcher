@@ -11,6 +11,7 @@
 /launcher/running-*.json
 /launcher/logs/
 /launcher/cache/
+/launcher/patches/
 /launcher/publish/
 /launcher/publish*/
 /launcher/src/**/bin/

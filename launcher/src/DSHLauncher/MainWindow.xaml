@@ -940,7 +940,7 @@
                                                 <StackPanel>
                                                     <TextBlock Text="关于此启动器" Style="{StaticResource PclSectionTitle}"/>
                                                     <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{DynamicResource ColorBrush1}" TextWrapping="Wrap" LineHeight="21"
-                                                               Text="DSH Launcher NEO 3.0.1 · 顶栏：启动 / 下载 / 设置 / 更多。启动页左侧为当前实例面板（状态、启动/停止/重启、版本选择与版本设置入口），右侧为运行日志与隔离终端；版本设置含 概览 / 设置 / 修改 / Mod 管理 / 导出 五个子页；设置含 网络 / 外观 / 其他；外观提供 11 套设计风格（每套含浅色与深色两版）与自动跟随系统的显示模式。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
+                                                               Text="DSH Launcher NEO 3.0.2 · 顶栏：启动 / 下载 / 设置 / 更多。启动页左侧为当前实例面板（状态、启动/停止/重启、版本选择与版本设置入口），右侧为运行日志与隔离终端；版本设置含 概览 / 设置 / 修改 / Mod 管理 / 导出 五个子页；设置含 网络 / 外观 / 其他；外观提供 11 套设计风格（每套含浅色与深色两版）与自动跟随系统的显示模式。&#x0a;启动方式：使用当前版本目录中的 dsh\bin.js，以该版本的 DSH_HOME 与 workspace 启动，不依赖全局安装的 dsh 与默认 ~/.dsh。"/>
                                                 </StackPanel>
                                             </Border>
                                         </StackPanel>

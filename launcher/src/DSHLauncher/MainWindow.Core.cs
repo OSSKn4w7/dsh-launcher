@@ -251,6 +251,9 @@ public partial class MainWindow : Window
         sb.Append('"').Append(_dshBin).Append("\" --profile ").Append(profile);
         if (string.Equals(profile, "web", StringComparison.OrdinalIgnoreCase))
         {
+            // 启动器参数只解析到第一个未知参数为止，--patch 必须放在 --no-open 之前。
+            var patchFile = EnsureWorkspacePatchFile();
+            sb.Append(" --patch \"").Append(patchFile).Append('"');
             var port = int.TryParse(_config.Port, out var p) && p is >= 0 and <= 65535 ? p : 0;
             sb.Append(" --no-open --port ").Append(port);
         }
@@ -396,10 +399,10 @@ public partial class MainWindow : Window
         InitializeTerminal();
         if (!File.Exists(_dshBin))
             _ = BootstrapDshAsync();
-        AppendLog($"[启动器] DSH Launcher NEO 3.0.1 · DSH 版本 v{_dshVersion}");
+        AppendLog($"[启动器] DSH Launcher NEO 3.0.2 · DSH 版本 v{_dshVersion}");
         AppendLog($"[启动器] 当前版本: {_activeInstance.Name} · DSH_HOME={_homeDir}");
         AppendLog($"[启动器] 日志文件: {_logFile}");
-        WriteLogFile("launcher", $"DSH Launcher NEO 3.0.1 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
+        WriteLogFile("launcher", $"DSH Launcher NEO 3.0.2 started, dsh v{_dshVersion}, version={_activeInstance.Name}");
         if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "--autostart", StringComparison.OrdinalIgnoreCase)))
             StartDsh();
         else

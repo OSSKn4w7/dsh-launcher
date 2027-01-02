@@ -2,6 +2,18 @@
 
 本项目的版本与 [GitHub Releases](https://github.com/OSSKn4w7/dsh-launcher/releases) 一一对应，Release 附件固定为 `DSH-Launcher.exe`（.NET 8 WPF 自包含单文件，win-x64）。
 
+## v3.0.2 — 2027-01-02
+
+[Release v3.0.2](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v3.0.2)
+
+- 默认工作区按实例隔离：Web profile 启动时通过 `--patch`（位于 `--no-open` 之前）注入 `workspace-controller.documentsDirectory=<实例 workspace>`，DSH 默认工作区落到 `<实例目录>\workspace\deepseek-harness\default-workspace`，不再共用全局 `Documents\deepseek-harness\default-workspace`。
+- 旧实例自动迁移：DSH 未运行且启动实例时，自动将 `home\storages\workspace.json` 中指向旧全局默认工作区的 resource 路径改到实例隔离目录并创建目录；迁移结果与告警同时写入界面日志与 `launcher\logs\launcher_*.log`。
+- 任务管理页：安装 / 删除 DSH 版本进入独立任务管理页，显示实时进度、速度与剩余文件数，支持取消与完成 / 取消 / 失败提示（承接 v3.0.1 之后的本地提交）。
+- 任务进度精确化：区分「解析依赖」与「下载程序包」阶段，剩余文件只减不增，速度只统计程序包下载字节。
+- 版本号 3.0.2。
+
+**附件**：`DSH-Launcher.exe` — 71,887,909 字节，SHA-256 `E76AF4E409B18A840D0F9D5FB53BF3F64DDC1BDBD02C2B9B43E9EB33A9D3F62D`
+
 ## v3.0.1 — 2027-01-02
 
 [Release v3.0.1](https://github.com/OSSKn4w7/dsh-launcher/releases/tag/v3.0.1)
