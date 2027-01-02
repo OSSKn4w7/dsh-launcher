@@ -644,9 +644,26 @@ public partial class MainWindow
         if (SettingsNetworkPanel == null || !IsLoaded) return;
         var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "network";
         SettingsNetworkPanel.Visibility = tag == "network" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsAppearancePanel.Visibility = tag == "appearance" ? Visibility.Visible : Visibility.Collapsed;
         SettingsOtherPanel.Visibility = tag == "other" ? Visibility.Visible : Visibility.Collapsed;
     }
 
+
+    private void ToolsNav_Checked(object sender, RoutedEventArgs e)
+    {
+        if (ToolsBoxPanel == null || !IsLoaded) return;
+        var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "box";
+        ToolsBoxPanel.Visibility = tag == "box" ? Visibility.Visible : Visibility.Collapsed;
+        ToolsAboutPanel.Visibility = tag == "about" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void SaveProxy_Click(object sender, RoutedEventArgs e)
+    {
+        _config.Proxy = ProxyBox.Text.Trim();
+        SaveConfig();
+        SettingsHintText.Foreground = SuccessBrush;
+        SettingsHintText.Text = "代理已保存 ✓";
+    }
     private void RenameInstance_Click(object sender, RoutedEventArgs e) => RenameSelectedInstance();
 
     private void ToggleFavorite_Click(object sender, RoutedEventArgs e) => ToggleFavoriteInstance();
