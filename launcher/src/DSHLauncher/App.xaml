@@ -54,7 +54,7 @@
         <Style x:Key="CardTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
         </Style>
 
         <!-- PCL MyButton：白底半透明 + 圆角 7 + 1px 边框；颜色/缩放动画由 PclAnim 类处理器驱动 -->
@@ -63,16 +63,16 @@
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#0B5BCB"/>
-            <Setter Property="Background" Value="#55FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#0B5BCB"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush2}"/>
+            <Setter Property="Background" Value="{DynamicResource ColorBrushHalfWhite}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush2}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="#55FFFFFF" BorderBrush="#0B5BCB" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="7"
                                 Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -91,16 +91,16 @@
             <Setter Property="a:PclAnim.ColorType" Value="Normal"/>
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
-            <Setter Property="Background" Value="#55FFFFFF"/>
-            <Setter Property="BorderBrush" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
+            <Setter Property="Background" Value="{DynamicResource ColorBrushHalfWhite}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,6"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="#55FFFFFF" BorderBrush="#343D4A" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush1}" BorderThickness="1" CornerRadius="7"
                                 Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -118,12 +118,12 @@
         <Style x:Key="LaunchButton" TargetType="Button">
             <Setter Property="a:PclAnim.ColorType" Value="Highlight"/>
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
-            <Setter Property="Foreground" Value="#0B5BCB"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush2}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="#55FFFFFF" BorderBrush="#0B5BCB" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="7"
                                 RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -140,7 +140,7 @@
         <Style x:Key="ToolButton" TargetType="Button">
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="#3B4A5F"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="8,5"/>
@@ -153,8 +153,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#EAF2FE"/>
-                                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="bd" Property="Opacity" Value="0.7"/>
@@ -196,13 +196,13 @@
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#1370F3"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="bd" Height="27" CornerRadius="13.5" Padding="12,0" Background="Transparent">
-                            <TextBlock x:Name="tx" Text="{TemplateBinding Content}" Foreground="#1370F3"
+                            <TextBlock x:Name="tx" Text="{TemplateBinding Content}" Foreground="{DynamicResource ColorBrush3}"
                                        FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
                                        VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Border>
@@ -215,7 +215,7 @@
         <Style x:Key="DownloadCategoryRadio" TargetType="RadioButton">
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Margin" Value="0,0,0,2"/>
             <Setter Property="Template">
@@ -226,11 +226,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#EAF2FE"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#EAF2FE"/>
-                                <Setter Property="Foreground" Value="#1370F3"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -241,7 +241,7 @@
         <!-- PCL 下载页版本行（悬停背景 + 按下缩放回弹由 PclAnim 驱动） -->
         <Style x:Key="DownloadRowButton" TargetType="Button">
             <Setter Property="a:PclAnim.ColorType" Value="Normal"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
@@ -268,7 +268,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#F0F5FF"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -313,9 +313,9 @@
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#7EB6F5"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush5}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
@@ -326,7 +326,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="#1370F3"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource ColorBrush3}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.6"/>
@@ -340,9 +340,9 @@
         <Style x:Key="PclCombo" TargetType="ComboBox">
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="#7EB6F5"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush5}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="Height" Value="34"/>
@@ -353,7 +353,7 @@
         <Style x:Key="PclSideNavRadio" TargetType="RadioButton">
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="#343D4A"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="GroupName" Value="SideNav"/>
             <Setter Property="Template">
@@ -371,11 +371,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="ind" Property="Background" Value="#1370F3"/>
-                                <Setter Property="Foreground" Value="#1370F3"/>
+                                <Setter TargetName="ind" Property="Background" Value="{DynamicResource ColorBrush3}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#F0F6FF"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource ColorBrush8}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -412,14 +412,14 @@
             <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Foreground" Value="#1370F3"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
         </Style>
 
         <Style x:Key="LogBox" TargetType="TextBox">
             <Setter Property="FontFamily" Value="{StaticResource MonoFont}"/>
             <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Foreground" Value="#243247"/>
-            <Setter Property="Background" Value="{StaticResource LogBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
+            <Setter Property="Background" Value="{DynamicResource LogBg}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="12"/>
             <Setter Property="IsReadOnly" Value="True"/>

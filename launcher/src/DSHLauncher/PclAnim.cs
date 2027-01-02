@@ -35,18 +35,23 @@ public static class PclAnim
     public static PclRadioKind GetRadioKind(DependencyObject o) => (PclRadioKind)o.GetValue(RadioKindProperty);
     public static void SetRadioKind(DependencyObject o, PclRadioKind v) => o.SetValue(RadioKindProperty, v);
 
-    // PCL 调色板
-    private static readonly Color ColBrush1 = Color.FromRgb(0x34, 0x3D, 0x4A);
-    private static readonly Color ColBrush2 = Color.FromRgb(0x0B, 0x5B, 0xCB);
-    private static readonly Color ColBrush3 = Color.FromRgb(0x13, 0x70, 0xF3);
-    private static readonly Color ColBrush7 = Color.FromRgb(0xE0, 0xEA, 0xFD);
-    private static readonly Color ColHalfWhite = Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF);
-    private static readonly Color ColRedBack = Color.FromArgb(0x80, 0xFB, 0xDD, 0xDD);
-    private static readonly Color ColRedLight = Color.FromRgb(0xFF, 0x4C, 0x4C);
-    private static readonly Color ColRedDark = Color.FromRgb(0xCE, 0x21, 0x11);
-    private static readonly Color ColGray4 = Color.FromRgb(0xA6, 0xA6, 0xA6);
-    private static readonly Color ColNavText = Color.FromRgb(0xEA, 0xF2, 0xFF);
-    private static readonly Color ColWhite = Color.FromRgb(0xFF, 0xFF, 0xFF);
+    // PCL 调色板：跟随 ThemeManager 当前主题（不再写死 #1370F3 等）
+    private static Color ColBrush1 => ThemeManager.C1;
+    private static Color ColBrush2 => ThemeManager.C2;
+    private static Color ColBrush3 => ThemeManager.C3;
+    private static Color ColBrush7 => ThemeManager.C7;
+    private static Color ColThird => ThemeManager.C3;
+    private static Color ColHalfWhite => ThemeManager.HalfWhite;
+    private static Color ColRedBack => ThemeManager.RedBack;
+    private static Color ColRedLight => ThemeManager.RedLight;
+    private static Color ColRedDark => ThemeManager.RedDark;
+    private static Color ColGray4 => ThemeManager.Gray4.ToWpf();
+    private static Color ColNavText => ThemeManager.NavText;
+    private static Color ColWhite => ThemeManager.White;
+
+    // 主题切换时用弱引用找回已动画过的按钮/单选，重刷一次目标色
+    private static readonly List<WeakReference<Button>> TrackedButtons = new();
+    private static readonly List<WeakReference<RadioButton>> TrackedRadios = new();
 
     // PCL 时长常量
     private const int ButtonColorInMs = 100;
@@ -95,6 +100,22 @@ public static class PclAnim
         EventManager.RegisterClassHandler(typeof(RadioButton), ToggleButton.CheckedEvent, new RoutedEventHandler(OnRadioCheckedChanged));
         EventManager.RegisterClassHandler(typeof(RadioButton), ToggleButton.UncheckedEvent, new RoutedEventHandler(OnRadioCheckedChanged));
         EventManager.RegisterClassHandler(typeof(RadioButton), FrameworkElement.LoadedEvent, new RoutedEventHandler(OnRadioLoaded));
+
+        ThemeManager.ThemeApplied += RefreshThemeColors;
+    }
+
+    private static void RefreshThemeColors()
+    {
+        for (int i = TrackedButtons.Count - 1; i >= 0; i--)
+        {
+            if (!TrackedButtons[i].TryGetTarget(out var b)) { TrackedButtons.RemoveAt(i); continue; }
+            AnimateButtonColors(b, b.IsMouseOver && b.IsEnabled, 0);
+        }
+        for (int i = TrackedRadios.Count - 1; i >= 0; i--)
+        {
+            if (!TrackedRadios[i].TryGetTarget(out var r)) { TrackedRadios.RemoveAt(i); continue; }
+            UpdateRadio(r, 0);
+        }
     }
 
     // ================= Button =================
@@ -131,6 +152,7 @@ public static class PclAnim
         bd.BorderBrush = st.Border;
         if (cp != null) cp.SetValue(TextElement.ForegroundProperty, st.Fg);
         b.SetValue(BtnStateProperty, st);
+        TrackedButtons.Add(new WeakReference<Button>(b));
         return st;
     }
 
@@ -246,12 +268,13 @@ public static class PclAnim
             bd.Background = st.Bg;
             if (tx != null) tx.Foreground = st.Fg;
             r.SetValue(RadioStateProperty, st);
+            TrackedRadios.Add(new WeakReference<RadioButton>(r));
         }
 
         Color bg, fg;
         if (r.IsChecked == true)
         {
-            bg = kind == PclRadioKind.Nav ? Color.FromRgb(0xFE, 0xFE, 0xFE) : ColBrush3;
+            bg = kind == PclRadioKind.Nav ? ThemeManager.NearWhite : ColBrush3;
             fg = kind == PclRadioKind.Nav ? ColBrush3 : ColWhite;
         }
         else if (r.IsMouseOver)

@@ -23,6 +23,14 @@ public partial class MainWindow : Window
         public bool AutoOpen { get; set; } = true;
         public bool StopOnClose { get; set; } = true;
         public bool ShortcutPromptShown { get; set; } = false;
+
+        // ---- PCL2 主题（ModSecret.ThemeRefresh 的状态源）----
+        public int UiLauncherTheme { get; set; } = 0;
+        public bool UiBackgroundColorful { get; set; } = true;
+        public int UiLauncherHue { get; set; } = 210;
+        public int UiLauncherSat { get; set; } = 85;
+        public int UiLauncherLight { get; set; } = 20;
+        public int UiLauncherDelta { get; set; } = 90;
     }
 
     private readonly string _rootDir;
@@ -56,12 +64,13 @@ public partial class MainWindow : Window
     private string _dshVersion = "0.4.0-rc.2";
 
     private static readonly Regex UrlRegex = new(@"https?://[^\s""'<>]+", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Brush AccentBrush = new SolidColorBrush(Color.FromRgb(0x2F, 0x7B, 0xF6));
-    private static readonly Brush DangerBrush = new SolidColorBrush(Color.FromRgb(0xE0, 0x55, 0x55));
-    private static readonly Brush SuccessBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0xB2, 0x6F));
-    private static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(0x6B, 0x7A, 0x90));
-    private static readonly Brush RunningBg = new SolidColorBrush(Color.FromRgb(0xE8, 0xF7, 0xEF));
-    private static readonly Brush StoppedBg = new SolidColorBrush(Color.FromRgb(0xEE, 0xF2, 0xF8));
+    // PCL 主题：这些画刷不再写死，跟随 ThemeManager（属性每次取当前主题色）
+    private static Brush AccentBrush => new SolidColorBrush(ThemeManager.C3);
+    private static Brush DangerBrush => new SolidColorBrush(Color.FromRgb(0xE0, 0x55, 0x55));
+    private static Brush SuccessBrush => new SolidColorBrush(Color.FromRgb(0x1F, 0xB2, 0x6F));
+    private static Brush MutedBrush => new SolidColorBrush(ThemeManager.Gray2.ToWpf());
+    private static Brush RunningBg => new SolidColorBrush(Color.FromRgb(0xE8, 0xF7, 0xEF));
+    private static Brush StoppedBg => new SolidColorBrush(Color.FromRgb(0xEE, 0xF2, 0xF8));
 
     public MainWindow()
     {
@@ -140,6 +149,12 @@ public partial class MainWindow : Window
                     _config.AutoOpen = loaded.AutoOpen;
                     _config.StopOnClose = loaded.StopOnClose;
                     _config.ShortcutPromptShown = loaded.ShortcutPromptShown;
+                    _config.UiLauncherTheme = Math.Clamp(loaded.UiLauncherTheme, 0, 14);
+                    _config.UiBackgroundColorful = loaded.UiBackgroundColorful;
+                    _config.UiLauncherHue = Math.Clamp(loaded.UiLauncherHue, 0, 360);
+                    _config.UiLauncherSat = Math.Clamp(loaded.UiLauncherSat, 0, 100);
+                    _config.UiLauncherLight = Math.Clamp(loaded.UiLauncherLight, 0, 100);
+                    _config.UiLauncherDelta = Math.Clamp(loaded.UiLauncherDelta, 0, 180);
                 }
             }
         }
@@ -161,6 +176,10 @@ public partial class MainWindow : Window
     private void SaveConfig()
     {
         _config.Profile = NormalizeProfile(_config.Profile);
+        _config.UiLauncherHue = ThemeManager.CustomHue;
+        _config.UiLauncherSat = ThemeManager.CustomSat;
+        _config.UiLauncherLight = ThemeManager.CustomLight;
+        _config.UiLauncherDelta = ThemeManager.CustomDelta;
         SaveActiveInstanceSettings();
         try
         {
@@ -202,6 +221,7 @@ public partial class MainWindow : Window
             UpdateInstanceDetailUi();
             RefreshVersionUi();
             RefreshInstalledPlugins();
+            InitThemeUi();
         }
         finally { _loading = false; }
     }
@@ -314,7 +334,7 @@ public partial class MainWindow : Window
 
         SideStatusText.Text = running ? "运行中" : "已停止";
         SideStatusText.Foreground = running ? SuccessBrush : MutedBrush;
-        SideStatusDot.Fill = running ? SuccessBrush : new SolidColorBrush(Color.FromRgb(0xA8, 0xB5, 0xC7));
+        SideStatusDot.Fill = running ? SuccessBrush : new SolidColorBrush(ThemeManager.Gray4.ToWpf());
 
         StatusBadgeText.Text = running ? (adoptedRunning ? "运行中 · 接管" : "运行中") : "已停止";
         StatusBadgeText.Foreground = running ? SuccessBrush : MutedBrush;
@@ -328,7 +348,7 @@ public partial class MainWindow : Window
         // PCL MyButton ColorType：运行中切换为 Red（#CE2111 边框文字 / 悬停 #FF4C4C / 背景 #80FBDDDD）
         PclAnim.SetColorType(MainActionButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
         LaunchMainText.Text = running ? "■  停止 DSH" : "▶  启动 DSH";
-        LaunchMainText.Foreground = new SolidColorBrush(running ? Color.FromRgb(0xCE, 0x21, 0x11) : Color.FromRgb(0x13, 0x70, 0xF3));
+        LaunchMainText.Foreground = new SolidColorBrush(running ? ThemeManager.RedDark : ThemeManager.C3);
         LaunchSubText.Text = $"{_activeInstance.Name} · {_config.Profile}";
 
         PclAnim.SetColorType(HomeStartButton, running ? PclBtnColor.Red : PclBtnColor.Highlight);
@@ -386,6 +406,7 @@ public partial class MainWindow : Window
             Close();
             return;
         }
+        ApplyThemeFromConfig();          // PCL2 主题引擎：启动时按保存的主题写资源
         LoadSettingsToUi();
         InitializeTerminal();
         if (!File.Exists(_dshBin))

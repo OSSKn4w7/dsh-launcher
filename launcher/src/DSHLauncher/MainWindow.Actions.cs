@@ -151,6 +151,13 @@ public partial class MainWindow
         _config.Proxy = "";
         _config.AutoOpen = true;
         _config.StopOnClose = true;
+        _config.UiLauncherTheme = 0;
+        _config.UiBackgroundColorful = true;
+        _config.UiLauncherHue = 210;
+        _config.UiLauncherSat = 85;
+        _config.UiLauncherLight = 20;
+        _config.UiLauncherDelta = 90;
+        ApplyThemeFromConfig();
         SaveConfig();
         LoadSettingsToUi();
         SettingsHintText.Foreground = SuccessBrush;
