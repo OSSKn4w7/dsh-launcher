@@ -71,8 +71,9 @@
             <Setter Property="Background" Value="{DynamicResource ColorBrushSurface}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushCardBorder}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="15"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource UiCornerCard}"/>
+            <Setter Property="Padding" Value="{DynamicResource UiCardPadding}"/>
+            <Setter Property="Effect" Value="{DynamicResource UiCardShadow}"/>
         </Style>
 
         <Style x:Key="CardTitle" TargetType="TextBlock">
@@ -84,7 +85,7 @@
         <!-- PCL MyButton：白底半透明 + 圆角 7 + 1px 边框；颜色/缩放动画由 PclAnim 类处理器驱动 -->
         <Style x:Key="PrimaryButton" TargetType="Button">
             <Setter Property="a:PclAnim.ColorType" Value="Highlight"/>
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush2}"/>
@@ -96,7 +97,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="{DynamicResource UiCornerControl}"
                                 Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -113,7 +114,7 @@
 
         <Style x:Key="SecondaryButton" TargetType="Button">
             <Setter Property="a:PclAnim.ColorType" Value="Normal"/>
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="{DynamicResource ColorBrushHalfWhite}"/>
@@ -124,7 +125,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush1}" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush1}" BorderThickness="1" CornerRadius="{DynamicResource UiCornerControl}"
                                 Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -141,13 +142,13 @@
 
         <Style x:Key="LaunchButton" TargetType="Button">
             <Setter Property="a:PclAnim.ColorType" Value="Highlight"/>
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush2}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="7"
+                        <Border x:Name="bd" Background="{DynamicResource ColorBrushHalfWhite}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1" CornerRadius="{DynamicResource UiCornerControl}"
                                 RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -162,7 +163,7 @@
         </Style>
 
         <Style x:Key="ToolButton" TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -172,7 +173,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource UiCornerControl}" Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -195,7 +196,7 @@
         <!-- PCL 顶部导航胶囊：高 27、圆角 13.5；颜色动画由 PclAnim 驱动（90/150/120ms） -->
         <Style x:Key="NavRadio" TargetType="RadioButton">
             <Setter Property="a:PclAnim.RadioKind" Value="Nav"/>
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="#EAF2FF"/>
@@ -204,7 +205,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Background="Transparent" CornerRadius="13.5" Height="27" Padding="12,0">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="{DynamicResource UiCornerPill}" Height="27" Padding="12,0">
                             <TextBlock x:Name="tx" Text="{TemplateBinding Content}" Foreground="#EAF2FF"
                                        FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
                                        VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -217,7 +218,7 @@
         <!-- PCL 正版/离线 胶囊切换 -->
         <Style x:Key="PillRadio" TargetType="RadioButton">
             <Setter Property="a:PclAnim.RadioKind" Value="Pill"/>
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
@@ -225,7 +226,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Height="27" CornerRadius="13.5" Padding="12,0" Background="Transparent">
+                        <Border x:Name="bd" Height="27" CornerRadius="{DynamicResource UiCornerPill}" Padding="12,0" Background="Transparent">
                             <TextBlock x:Name="tx" Text="{TemplateBinding Content}" Foreground="{DynamicResource ColorBrush3}"
                                        FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}"
                                        VerticalAlignment="Center" HorizontalAlignment="Center"/>
@@ -237,7 +238,7 @@
 
         <!-- PCL 下载页左侧分类列表 -->
         <Style x:Key="DownloadCategoryRadio" TargetType="RadioButton">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -245,7 +246,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" CornerRadius="7" Padding="10,9" Background="Transparent">
+                        <Border x:Name="bd" CornerRadius="{DynamicResource UiCornerControl}" Padding="10,9" Background="Transparent">
                             <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -271,7 +272,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="Transparent" BorderThickness="0" CornerRadius="7" Padding="8,7" RenderTransformOrigin="0.5,0.5">
+                        <Border x:Name="bd" Background="Transparent" BorderThickness="0" CornerRadius="{DynamicResource UiCornerControl}" Padding="8,7" RenderTransformOrigin="0.5,0.5">
                             <ContentPresenter x:Name="cp" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
@@ -281,13 +282,13 @@
 
         <!-- PCL MyCard 折叠标题栏 -->
         <Style x:Key="CollapseHeaderButton" TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="Transparent" CornerRadius="6" Padding="2,4">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="{DynamicResource UiCornerControl}" Padding="2,4">
                             <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -334,7 +335,7 @@
         </Style>
 
         <Style x:Key="FieldBox" TargetType="TextBox">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Padding" Value="10,6"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
@@ -345,7 +346,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource UiCornerInput}">
                             <ScrollViewer x:Name="PART_ContentHost" Margin="8,0" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -362,7 +363,7 @@
         </Style>
 
         <Style x:Key="PclCombo" TargetType="ComboBox">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Background" Value="{DynamicResource ColorBrushSurfaceSolid}"/>
@@ -375,7 +376,7 @@
 
         <!-- PCL 子页面左侧导航（白底 + 选中蓝色左指示条 + 蓝色文字） -->
         <Style x:Key="PclSideNavRadio" TargetType="RadioButton">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush1}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -408,7 +409,7 @@
         </Style>
 
         <Style x:Key="HeaderIconButton" TargetType="Button">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -419,7 +420,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="Transparent" CornerRadius="6">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="{DynamicResource UiCornerControl}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -433,8 +434,8 @@
         </Style>
 
         <Style x:Key="PclSectionTitle" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
-            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource UiSectionTitleSize}"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="Foreground" Value="{DynamicResource ColorBrush3}"/>
         </Style>

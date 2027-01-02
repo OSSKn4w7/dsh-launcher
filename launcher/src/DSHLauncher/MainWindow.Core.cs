@@ -344,6 +344,7 @@ public partial class MainWindow : Window
     {
         if (ThemeManager.RefreshForSystem())
         {
+            ApplyWindowChromeShape();
             UpdateUi();
             AppendLog($"[外观] 跟随系统切换为{ThemeManager.AppearanceName()}");
         }
@@ -388,7 +389,8 @@ public partial class MainWindow : Window
             Close();
             return;
         }
-        ApplyThemeFromConfig();          // PCL2 主题引擎：启动时按保存的主题写资源
+        ApplyThemeFromConfig();
+        ApplyWindowChromeShape();
         LoadSettingsToUi();
         InitializeTerminal();
         if (!File.Exists(_dshBin))
@@ -426,7 +428,7 @@ public partial class MainWindow : Window
         if (RootClip != null && RootBorder != null)
         {
             RootClip.Rect = new Rect(0, 0, RootBorder.ActualWidth, RootBorder.ActualHeight);
-            RootClip.RadiusX = 8; RootClip.RadiusY = 8;
+            RootClip.RadiusX = ThemeManager.WindowRadius; RootClip.RadiusY = ThemeManager.WindowRadius;
         }
     }
 

@@ -5,11 +5,11 @@
         Title="DSH Launcher NEO" Width="960" Height="600" MinWidth="850" MinHeight="500"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True" Background="Transparent"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
-        FontFamily="{StaticResource AppFont}" WindowStartupLocation="CenterScreen"
+        FontFamily="{DynamicResource AppFont}" WindowStartupLocation="CenterScreen"
         Loaded="Window_Loaded" Closing="Window_Closing" SizeChanged="Window_SizeChanged">
     <Grid>
         <!-- PCL 风格：独立阴影层（不放内容上，避免 Effect 导致文字发糊）+ 圆角 6 窗口 -->
-        <Border Margin="10" CornerRadius="8" Background="{DynamicResource ColorBrush1}" Opacity="0.30">
+        <Border x:Name="ShadowBorder" Margin="10" CornerRadius="8" Background="{DynamicResource ColorBrush1}" Opacity="0.30">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="24" ShadowDepth="2" Opacity="0.5" Color="{DynamicResource ColorObject1}"/>
             </Border.Effect>
@@ -768,7 +768,7 @@
                                                 <StackPanel>
                                                     <TextBlock Text="显示模式" Style="{StaticResource PclSectionTitle}"/>
                                                     <TextBlock Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                               Text="自动模式会跟随 Windows 的应用深色 / 浅色设置并实时切换；浅色与深色为手动固定。"/>
+                                                               Text="自动模式跟随 Windows 的应用深色 / 浅色设置并实时切换；浅色与深色为手动固定。切换风格时形状（圆角、阴影、字体）与配色一起变化。"/>
                                                     <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
                                                         <RadioButton x:Name="AppearanceAutoRadio" Content="自动" Style="{StaticResource PillRadio}" GroupName="AppearanceMode" Tag="0" Checked="AppearanceRadio_Checked"/>
                                                         <RadioButton x:Name="AppearanceLightRadio" Content="浅色" Style="{StaticResource PillRadio}" GroupName="AppearanceMode" Tag="1" Checked="AppearanceRadio_Checked"/>
@@ -781,7 +781,7 @@
                                                 <StackPanel>
                                                     <TextBlock Text="主题风格" Style="{StaticResource PclSectionTitle}"/>
                                                     <TextBlock Margin="0,6,0,0" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"
-                                                               Text="16 套原创主题，每套都有浅色与深色两版配色。点选色卡立即生效并自动保存。"/>
+                                                               Text="11 套大厂设计风格（Apple 液态玻璃、Microsoft Mica、Google Material You、GitHub Primer…），每套自带浅色/深色两版；圆角、阴影、边框、字体与配色一并切换，点选即生效。"/>
                                                     <WrapPanel x:Name="ThemeGalleryPanel" Margin="0,14,0,0"/>
                                                 </StackPanel>
                                             </Border>

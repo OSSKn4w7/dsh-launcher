@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 
 namespace DSHLauncher;
 
@@ -11,8 +12,11 @@ public enum AppearanceMode
     Dark = 2,
 }
 
-/// <summary>内置主题说明（原创配色）。</summary>
-public sealed record ThemeInfo(int Id, string Name, string Hint);
+/// <summary>内置主题风格说明（风格语言取自公开设计体系的通用特征，配色为自有取值）。</summary>
+public sealed record ThemeInfo(int Id, string Vendor, string Name, string Hint);
+
+/// <summary>主题的形状语言预览（主题画廊用）。</summary>
+public readonly record struct ThemePreview(double CardRadius, double ControlRadius, double PillRadius, double WindowRadius);
 
 /// <summary>RGB 浮点颜色，用于主题派生色计算。</summary>
 public readonly record struct UiColor(double R, double G, double B)
@@ -27,50 +31,185 @@ public readonly record struct UiColor(double R, double G, double B)
 }
 
 /// <summary>
-/// 主题引擎：内置原创主题（各自提供浅色 / 深色两套配色）、
-/// 「自动 / 浅色 / 深色」三种外观模式，并把语义色写入应用资源。
+/// 主题引擎：11 套「设计语言」风格（Apple 液态玻璃 / Microsoft Mica / Google Material You / GitHub Primer …），
+/// 每套同时定义配色种子与形状语言（圆角、阴影、边框强度、表面透明度、字体、窗口圆角），
+/// 并在「自动 / 浅色 / 深色」三种外观模式下输出对应配色与资源。
 /// 资源键名沿用 ColorBrush1..8 等旧键名，保证既有界面绑定不需要改名。
 /// </summary>
 public static class ThemeManager
 {
-    private sealed record Spec(
-        string Name, string Hint,
-        uint Accent, uint AccentDeep, uint AccentBright,
-        uint LightBgA, uint LightBgB, uint LightSurface,
-        uint DarkBgA, uint DarkBgB, uint DarkSurface,
-        uint Ink, uint TopEnd = 0, double SurfaceAlpha = 1.0, double DarkSurfaceAlpha = 1.0);
+    private sealed class Spec
+    {
+        public required string Vendor { get; init; }
+        public required string Name { get; init; }
+        public required string Hint { get; init; }
+        public required uint Accent { get; init; }
+        public required uint AccentDeep { get; init; }
+        public required uint AccentBright { get; init; }
+        public required uint LightBgA { get; init; }
+        public required uint LightBgB { get; init; }
+        public required uint LightSurface { get; init; }
+        public required uint DarkBgA { get; init; }
+        public required uint DarkBgB { get; init; }
+        public required uint DarkSurface { get; init; }
+        public required uint Ink { get; init; }
+        public double CardRadius { get; init; } = 12;
+        public double ControlRadius { get; init; } = 7;
+        public double InputRadius { get; init; } = 6;
+        public double PillRadius { get; init; } = 999;
+        public double CardPadding { get; init; } = 16;
+        public double ShadowBlur { get; init; } = 16;
+        public double ShadowOpacity { get; init; } = 0.14;
+        public double ShadowDepth { get; init; } = 2;
+        public double LightAlpha { get; init; } = 1.0;
+        public double DarkAlpha { get; init; } = 1.0;
+        public double BorderStrength { get; init; } = 0.10;
+        public double WindowRadius { get; init; } = 10;
+        public double SectionSize { get; init; } = 15;
+        public uint TopEnd { get; init; }
+        public string Font { get; init; } = "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI";
+    }
 
-    // 每个主题只给一组「设计种子」：强调色三档、浅色/深色背景两档、表面色、墨色；
-    // 其余的语义色（悬停、边框、次级文字、禁用、软背景……）由 Build 统一推导。
+    // 风格语言参考公开设计体系的通用特征（圆角尺度 / 材质 / 层次 / 字体取向），配色数值均为自有取值。
     private static readonly Spec[] Specs =
     {
-        new("晴空", "清透的天蓝，干净利落", 0x2E7CE4, 0x1A57B8, 0x5FA2F5, 0xEBF3FE, 0xF5F9FF, 0xFFFFFF, 0x0F1726, 0x16213A, 0x18233A, 0x1C2A3F),
-        new("海盐", "低饱和青蓝，像海风", 0x27949C, 0x166E78, 0x54BCC2, 0xEAF6F6, 0xF3FBFA, 0xFFFFFF, 0x0D1B1D, 0x13272A, 0x152A2D, 0x163135),
-        new("薄荷", "清凉的绿，带一点甜", 0x23946A, 0x167554, 0x4FB98A, 0xECF9F2, 0xF6FDF9, 0xFFFFFF, 0x0D1D17, 0x132A21, 0x152C23, 0x163126),
-        new("苔绿", "森林苔藓的自然绿", 0x6F9B4B, 0x4E7830, 0x93BD69, 0xF2F7EA, 0xF9FCF3, 0xFFFFFF, 0x141C11, 0x1E2A19, 0x1F2B1B, 0x232E1B),
-        new("琥珀", "暖阳般的琥珀金", 0xB37719, 0x8F5C0E, 0xD99B3F, 0xFBF3E6, 0xFEFAF1, 0xFFFFFF, 0x1F170C, 0x2B2113, 0x2C2315, 0x32240F),
-        new("珊瑚", "温柔的珊瑚红", 0xE0614B, 0xBC4230, 0xF28C78, 0xFEF0EC, 0xFFF7F4, 0xFFFFFF, 0x21110E, 0x311B17, 0x321D19, 0x39201A),
-        new("樱桃", "明媚的樱桃粉", 0xD1437A, 0xA92B5A, 0xEC7199, 0xFDEFF4, 0xFFF7FA, 0xFFFFFF, 0x210F1A, 0x31192A, 0x321B2C, 0x3A1E2E),
-        new("紫藤", "梦幻的紫藤花", 0x7A67DE, 0x5745B8, 0xA08FF0, 0xF1EFFE, 0xF8F7FF, 0xFFFFFF, 0x141229, 0x1E1B3A, 0x1F1D3C, 0x241F44),
-        new("暮霭", "黄昏时分的蓝紫", 0x5A6BD4, 0x3C4AAE, 0x8291EA, 0xEEF0FB, 0xF7F8FE, 0xFFFFFF, 0x11142A, 0x1B2040, 0x1C2243, 0x222A4E),
-        new("焦糖", "焦糖奶茶的暖棕", 0xA9764A, 0x83562E, 0xC99A6E, 0xF7F0E8, 0xFCF8F2, 0xFFFFFF, 0x1D1610, 0x292016, 0x2A2117, 0x31261B),
-        new("石墨", "冷静的中性灰", 0x56606F, 0x3B4453, 0x7A8799, 0xEDF0F4, 0xF6F8FA, 0xFFFFFF, 0x0D1015, 0x191E26, 0x1A2028, 0x1B222C),
-        new("液态玻璃", "半透明磨砂质感", 0x3D7CDC, 0x2B5FBF, 0x78AFF5, 0xD9E8FF, 0xEDF3FF, 0xFFFFFF, 0x0E1422, 0x1A2340, 0x1C2842, 0x1A2640, 0x9BC0F7, 0.58, 0.55),
-        new("极光", "青绿到淡紫的渐变", 0x1F8F86, 0x146B74, 0x5FC9BC, 0xE4F5F7, 0xF2ECFA, 0xFFFFFF, 0x0B141F, 0x151329, 0x141E2E, 0x16242B, 0x8FD9D0),
-        new("霓虹", "赛博感的冷光", 0x1489A0, 0x0B6E86, 0x45C6DC, 0xE9F5FB, 0xF2EEFC, 0xFFFFFF, 0x070B18, 0x0E0A24, 0x121A30, 0x181C2E, 0xA78BFA),
-        new("纸墨", "宣纸与朱砂的书卷气", 0xA04A2E, 0x7B3520, 0xC26848, 0xF5F0E6, 0xFBF8F1, 0xFFFDF8, 0x1D1914, 0x27211B, 0x29231C, 0x2A241C),
-        new("莫兰迪", "低饱和的灰调色", 0x7B8A9E, 0x5F6D80, 0x9DA9BA, 0xEFEDE8, 0xF6F4F0, 0xFBFAF7, 0x191816, 0x23211E, 0x252320, 0x2B2823),
+        new()
+        {
+            Vendor = "Apple", Name = "液态玻璃", Hint = "iOS · macOS：胶囊控件、磨砂表面、柔和阴影",
+            Accent = 0x2F7DE1, AccentDeep = 0x1F5CB8, AccentBright = 0x6BA5F2,
+            LightBgA = 0xE6EFFC, LightBgB = 0xF3EDFB, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x0D111C, DarkBgB = 0x1A1B2E, DarkSurface = 0x1E2233, Ink = 0x13203A,
+            CardRadius = 22, ControlRadius = 16, InputRadius = 14, PillRadius = 999, CardPadding = 20,
+            ShadowBlur = 26, ShadowOpacity = 0.16, ShadowDepth = 2, LightAlpha = 0.62, DarkAlpha = 0.58,
+            BorderStrength = 0.10, WindowRadius = 14, SectionSize = 15.5,
+            Font = "Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Microsoft", Name = "Mica 云母", Hint = "Windows 11：8px 圆角、云母灰背景、细描边",
+            Accent = 0x2A6CB8, AccentDeep = 0x1B4F91, AccentBright = 0x5C97DB,
+            LightBgA = 0xF2F1EF, LightBgB = 0xEAF0F7, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x1B1B1B, DarkBgB = 0x1A212B, DarkSurface = 0x2A2A2A, Ink = 0x1A1A1A,
+            CardRadius = 8, ControlRadius = 4, InputRadius = 4, PillRadius = 4, CardPadding = 16,
+            ShadowBlur = 14, ShadowOpacity = 0.10, ShadowDepth = 1, LightAlpha = 0.96, DarkAlpha = 0.94,
+            BorderStrength = 0.09, WindowRadius = 8, SectionSize = 14.5,
+            Font = "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Google", Name = "Material You", Hint = "Android：大圆角、色调表面、无边框、胶囊按钮",
+            Accent = 0x4F5FCB, AccentDeep = 0x3847A3, AccentBright = 0x7C8CE8,
+            LightBgA = 0xF7F2FB, LightBgB = 0xEDF3FF, LightSurface = 0xFEF9FF,
+            DarkBgA = 0x121217, DarkBgB = 0x161822, DarkSurface = 0x1D1E27, Ink = 0x1C1B1F,
+            CardRadius = 26, ControlRadius = 20, InputRadius = 12, PillRadius = 999, CardPadding = 20,
+            ShadowBlur = 16, ShadowOpacity = 0.14, ShadowDepth = 2, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.0, WindowRadius = 20, SectionSize = 14.5,
+            Font = "Roboto, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "GitHub", Name = "Primer", Hint = "GitHub：6px 圆角、扁平、1px 实线边框、无阴影",
+            Accent = 0x2368C4, AccentDeep = 0x17509E, AccentBright = 0x4E8AD9,
+            LightBgA = 0xF6F8FA, LightBgB = 0xF1F4F8, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x0D1117, DarkBgB = 0x0F141C, DarkSurface = 0x161B22, Ink = 0x1F2328,
+            CardRadius = 6, ControlRadius = 6, InputRadius = 6, PillRadius = 6, CardPadding = 16,
+            ShadowBlur = 0, ShadowOpacity = 0, ShadowDepth = 0, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.14, WindowRadius = 6, SectionSize = 14,
+            Font = "Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Discord", Name = "Blurple 紫", Hint = "聊天客户端质感：16px 卡片、高饱和紫强调色",
+            Accent = 0x5661D9, AccentDeep = 0x3F49B8, AccentBright = 0x7A84F2,
+            LightBgA = 0xF4F5FA, LightBgB = 0xECEEF7, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x1E1F22, DarkBgB = 0x26282E, DarkSurface = 0x2B2D31, Ink = 0x202128,
+            CardRadius = 16, ControlRadius = 10, InputRadius = 8, PillRadius = 999, CardPadding = 18,
+            ShadowBlur = 18, ShadowOpacity = 0.24, ShadowDepth = 3, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.08, WindowRadius = 12, SectionSize = 15,
+            Font = "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Notion", Name = "纸白极简", Hint = "极简白：4px 小圆角、无阴影、细线分隔",
+            Accent = 0x35322D, AccentDeep = 0x26241F, AccentBright = 0x55514A,
+            LightBgA = 0xFFFFFF, LightBgB = 0xFAF9F7, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x191919, DarkBgB = 0x1D1D1D, DarkSurface = 0x222222, Ink = 0x2E2D2A,
+            CardRadius = 4, ControlRadius = 4, InputRadius = 4, PillRadius = 4, CardPadding = 16,
+            ShadowBlur = 0, ShadowOpacity = 0, ShadowDepth = 0, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.10, WindowRadius = 6, SectionSize = 14,
+            Font = "Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Linear", Name = "Linear 靛蓝", Hint = "深色优先：10px 圆角、微光阴影、靛蓝强调",
+            Accent = 0x6C79E8, AccentDeep = 0x505DCB, AccentBright = 0x939DF5,
+            LightBgA = 0xF7F8FB, LightBgB = 0xEEF1F8, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x0D0E13, DarkBgB = 0x12131B, DarkSurface = 0x16171F, Ink = 0x1A1C26,
+            CardRadius = 10, ControlRadius = 7, InputRadius = 7, PillRadius = 999, CardPadding = 16,
+            ShadowBlur = 22, ShadowOpacity = 0.28, ShadowDepth = 4, LightAlpha = 0.98, DarkAlpha = 0.96,
+            BorderStrength = 0.09, WindowRadius = 10, SectionSize = 14.5,
+            Font = "Inter, Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Vercel", Name = "Geist 黑白", Hint = "单色极简：黑底白字、8px 圆角、胶囊按钮",
+            Accent = 0x2D2D2D, AccentDeep = 0x1A1A1A, AccentBright = 0x4F4F4F,
+            LightBgA = 0xFAFAFA, LightBgB = 0xF2F2F2, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x090909, DarkBgB = 0x0D0D0D, DarkSurface = 0x111111, Ink = 0x101010,
+            CardRadius = 8, ControlRadius = 6, InputRadius = 6, PillRadius = 999, CardPadding = 16,
+            ShadowBlur = 20, ShadowOpacity = 0.10, ShadowDepth = 1, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.10, WindowRadius = 10, SectionSize = 14.5,
+            Font = "Inter, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Spotify", Name = "黑胶绿", Hint = "黑底荧光绿：胶囊按钮、深色优先",
+            Accent = 0x178F4F, AccentDeep = 0x0F6E3C, AccentBright = 0x3CB873,
+            LightBgA = 0xF7F8F7, LightBgB = 0xEEF2EF, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x0A0A0A, DarkBgB = 0x101010, DarkSurface = 0x181818, Ink = 0x121212,
+            CardRadius = 12, ControlRadius = 999, InputRadius = 8, PillRadius = 999, CardPadding = 18,
+            ShadowBlur = 18, ShadowOpacity = 0.28, ShadowDepth = 2, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.08, WindowRadius = 10, SectionSize = 15,
+            Font = "Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Raycast", Name = "Raycast 磨砂", Hint = "深色磨砂面板、红橙强调色、大圆角、强阴影",
+            Accent = 0xD9483D, AccentDeep = 0xB3352C, AccentBright = 0xF2796E,
+            LightBgA = 0xF8F3F3, LightBgB = 0xF1EFF7, LightSurface = 0xFFFFFF,
+            DarkBgA = 0x1A0F12, DarkBgB = 0x150E1B, DarkSurface = 0x241A20, Ink = 0x2A1F22,
+            CardRadius = 14, ControlRadius = 12, InputRadius = 10, PillRadius = 999, CardPadding = 18,
+            ShadowBlur = 28, ShadowOpacity = 0.32, ShadowDepth = 5, LightAlpha = 0.74, DarkAlpha = 0.68,
+            BorderStrength = 0.11, WindowRadius = 16, SectionSize = 15,
+            Font = "Inter, Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI",
+        },
+        new()
+        {
+            Vendor = "Microsoft", Name = "经典窗口", Hint = "Win32 经典：直角、灰色面板、深蓝标题栏",
+            Accent = 0x0A4A9E, AccentDeep = 0x083A7C, AccentBright = 0x3F78C4,
+            LightBgA = 0xC0C0C0, LightBgB = 0xC8C8C8, LightSurface = 0xC0C0C0,
+            DarkBgA = 0x2B2B2B, DarkBgB = 0x303030, DarkSurface = 0x383838, Ink = 0x111111,
+            CardRadius = 0, ControlRadius = 0, InputRadius = 0, PillRadius = 0, CardPadding = 12,
+            ShadowBlur = 0, ShadowOpacity = 0, ShadowDepth = 0, LightAlpha = 1.0, DarkAlpha = 1.0,
+            BorderStrength = 0.42, WindowRadius = 0, SectionSize = 14,
+            Font = "Tahoma, Segoe UI, Microsoft YaHei UI",
+            TopEnd = 0x1084D0,
+        },
     };
 
     public static readonly IReadOnlyList<ThemeInfo> Themes =
-        Specs.Select((s, i) => new ThemeInfo(i, s.Name, s.Hint)).ToList();
+        Specs.Select((s, i) => new ThemeInfo(i, s.Vendor, s.Name, s.Hint)).ToList();
 
     public static int ThemeNow { get; private set; } = -1;
     public static AppearanceMode Appearance { get; private set; } = AppearanceMode.Auto;
     public static bool BackgroundGradient { get; private set; } = true;
     /// <summary>当前实际生效的外观是否为深色（自动模式下取系统值）。</summary>
     public static bool IsDark { get; private set; }
+
+    /// <summary>放在强调色底上的文字颜色（强调色偏亮时改用深色文字）。</summary>
+    public static Color OnAccentColor { get; private set; } = Colors.White;
     public static bool SystemDark { get; private set; }
+    public static double WindowRadius { get; private set; } = 10;
 
     public static event Action? ThemeApplied;
 
@@ -176,34 +315,71 @@ public static class ThemeManager
         return Apply(ThemeNow, Appearance, BackgroundGradient, force: true);
     }
 
-    /// <summary>主题色带（画廊预览用）：亮端 → 深端。</summary>
+    /// <summary>主题色带（风格画廊预览用）：亮端 → 深端。</summary>
     public static (Color Start, Color End) Swatch(int id)
     {
         var s = Specs[Math.Clamp(id, 0, Specs.Length - 1)];
         return (Hx(s.AccentBright), Hx(s.AccentDeep));
     }
 
+    /// <summary>主题的形状语言（风格画廊预览用）。</summary>
+    public static ThemePreview Preview(int id)
+    {
+        var s = Specs[Math.Clamp(id, 0, Specs.Length - 1)];
+        return new ThemePreview(s.CardRadius, s.ControlRadius, s.PillRadius, s.WindowRadius);
+    }
+
     public static string AppearanceName() => IsDark ? "深色" : "浅色";
+
+    private static double Luminance(Color c)
+    {
+        static double Lin(byte v) { var x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+        return 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+    }
+
+    private static double Contrast(Color a, Color b)
+    {
+        var la = Luminance(a) + 0.05;
+        var lb = Luminance(b) + 0.05;
+        return la > lb ? la / lb : lb / la;
+    }
 
     private static void Build(Spec s, bool dark)
     {
         Color bgA = Hx(dark ? s.DarkBgA : s.LightBgA);
         Color bgB = Hx(dark ? s.DarkBgB : s.LightBgB);
         Color surfaceSolid = Hx(dark ? s.DarkSurface : s.LightSurface);
-        Color surface = dark
-            ? WithAlpha(surfaceSolid, AlphaOf(s.DarkSurfaceAlpha))
-            : WithAlpha(surfaceSolid, AlphaOf(s.SurfaceAlpha));
+        Color surface = dark ? WithAlpha(surfaceSolid, AlphaOf(s.DarkAlpha)) : WithAlpha(surfaceSolid, AlphaOf(s.LightAlpha));
         Color ink = dark ? Mix(Color.FromRgb(0xF3, 0xF6, 0xFB), Hx(s.Accent), 0.05) : Hx(s.Ink);
 
         Color accent = dark ? Mix(Hx(s.Accent), Colors.White, 0.14) : Hx(s.Accent);
-        Color accentPressed = dark ? Hx(s.Accent) : Hx(s.AccentDeep);
-        Color accentHover = dark ? Mix(Hx(s.AccentBright), Colors.White, 0.08) : Hx(s.AccentBright);
+        Color accentPressed;
+        Color accentHover;
+        if (dark)
+        {
+            // 深炭色强调（Notion / Geist / 经典窗口）在深色底上文字对比不足：逐步提亮直到对表面色 ≥ 3.2
+            var lift = 0.14;
+            while (lift < 0.90 && Contrast(accent, surfaceSolid) < 3.2)
+            {
+                lift += 0.05;
+                accent = Mix(Hx(s.Accent), Colors.White, lift);
+            }
+            accentPressed = Mix(accent, Colors.Black, 0.16);
+            accentHover = Mix(accent, Colors.White, 0.16);
+        }
+        else
+        {
+            accentPressed = Hx(s.AccentDeep);
+            accentHover = Hx(s.AccentBright);
+        }
 
         Color ink1 = ink;
         Color ink2 = Mix(ink, bgA, dark ? 0.34 : 0.40);
         Color ink3 = Mix(ink, bgA, dark ? 0.52 : 0.58);
         Color disabled = Mix(ink, bgA, 0.72);
-        Color line = dark ? Mix(surfaceSolid, Colors.White, 0.10) : Mix(surfaceSolid, ink, 0.10);
+        Color line = s.BorderStrength <= 0.001
+            ? surfaceSolid
+            : (dark ? Mix(surfaceSolid, Colors.White, s.BorderStrength) : Mix(surfaceSolid, ink, s.BorderStrength));
         Color lineStrong = dark ? Mix(surfaceSolid, Colors.White, 0.20) : Mix(surfaceSolid, ink, 0.20);
         Color surfaceAlt = dark ? Mix(surfaceSolid, Colors.White, 0.05) : Mix(surfaceSolid, bgA, 0.55);
         Color hoverSurface = dark ? Mix(surfaceSolid, accent, 0.16) : Mix(surfaceSolid, accent, 0.08);
@@ -214,29 +390,19 @@ public static class ThemeManager
         Color bg0 = Mix(bgA, accent, dark ? 0.18 : 0.10);
         Color bg1 = hoverSurface;
 
-        C1 = ink1;
-        C2 = accentPressed;
-        C3 = accent;
-        C4 = accentHover;
-        C5 = accentLight;
-        C6 = accentSoftBorder;
-        C7 = accentSoft;
-        C8 = accentWash;
-        CBg0 = bg0;
-        CBg1 = bg1;
+        OnAccentColor = Contrast(Colors.White, accent) >= 2.6 ? Colors.White : Color.FromRgb(0x10, 0x12, 0x18);
+        C1 = ink1; C2 = accentPressed; C3 = accent; C4 = accentHover;
+        C5 = accentLight; C6 = accentSoftBorder; C7 = accentSoft; C8 = accentWash;
+        CBg0 = bg0; CBg1 = bg1;
 
-        Gray1 = UiColor.From(ink1);
-        Gray2 = UiColor.From(ink2);
-        Gray3 = UiColor.From(ink3);
-        Gray4 = UiColor.From(disabled);
-        Gray5 = UiColor.From(lineStrong);
-        Gray6 = UiColor.From(line);
-        Gray7 = UiColor.From(surfaceAlt);
-        Gray8 = UiColor.From(bgB);
+        Gray1 = UiColor.From(ink1); Gray2 = UiColor.From(ink2); Gray3 = UiColor.From(ink3);
+        Gray4 = UiColor.From(disabled); Gray5 = UiColor.From(lineStrong); Gray6 = UiColor.From(line);
+        Gray7 = UiColor.From(surfaceAlt); Gray8 = UiColor.From(bgB);
 
         SurfaceColor = surface;
         SurfaceSolidColor = surfaceSolid;
         CardBorderColor = line;
+        WindowRadius = s.WindowRadius;
 
         SuccessColor = dark ? Color.FromRgb(0x4C, 0xD6, 0x92) : Color.FromRgb(0x15, 0x97, 0x6A);
         SuccessBgColor = Mix(surfaceSolid, SuccessColor, dark ? 0.20 : 0.13);
@@ -266,7 +432,6 @@ public static class ThemeManager
 
     private static Brush BuildTopBar(Spec s)
     {
-        // 主色栏：深色端 → 主强调色 → 浅色端，统一下压 12% 保证白字对比度
         Color a = Mix(Hx(s.AccentDeep), Colors.Black, 0.10);
         Color b = Mix(Hx(s.Accent), Colors.Black, 0.12);
         Color c = Mix(Hx(s.TopEnd != 0 ? s.TopEnd : s.AccentBright), Colors.Black, 0.12);
@@ -310,7 +475,6 @@ public static class ThemeManager
         ColorBrush("ColorBrushBg0", CBg0); res["ColorObjectBg0"] = CBg0;
         ColorBrush("ColorBrushBg1", CBg1); res["ColorObjectBg1"] = CBg1;
 
-        // 中性色阶（浅色模式下是墨色梯度，深色模式下是反相梯度）
         ColorBrush("ColorBrushGray1", Gray1.ToWpf());
         ColorBrush("ColorBrushGray2", Gray2.ToWpf());
         ColorBrush("ColorBrushGray3", Gray3.ToWpf());
@@ -350,12 +514,40 @@ public static class ThemeManager
         ColorBrush("ColorBrushTerminalFg", TerminalFgColor);
 
         var spec = Specs[Math.Clamp(ThemeNow, 0, Specs.Length - 1)];
-        var topBar = BuildTopBar(spec);
-        var avatar = BuildAvatar(spec);
+        res["ColorBrushTopBar"] = BuildTopBar(spec);
+        res["ColorBrushAvatar"] = BuildAvatar(spec);
         var pageBg = BuildPageBg(spec, IsDark, BackgroundGradient);
-        res["ColorBrushTopBar"] = topBar;
-        res["ColorBrushAvatar"] = avatar;
         res["ColorBrushPageBg"] = pageBg;
         res["PageBg"] = pageBg;
+
+        // ===== 形状语言（风格主题的关键：圆角 / 阴影 / 边框 / 字体） =====
+        res["UiCornerCard"] = new CornerRadius(spec.CardRadius);
+        res["UiCornerControl"] = new CornerRadius(spec.ControlRadius);
+        res["UiCornerInput"] = new CornerRadius(spec.InputRadius);
+        res["UiCornerPill"] = new CornerRadius(spec.PillRadius);
+        res["UiCornerWindow"] = new CornerRadius(spec.WindowRadius);
+        res["UiCardPadding"] = new Thickness(spec.CardPadding);
+        res["UiSectionTitleSize"] = spec.SectionSize;
+
+        var shadow = new DropShadowEffect
+        {
+            BlurRadius = spec.ShadowBlur,
+            ShadowDepth = spec.ShadowDepth,
+            Direction = 270,
+            Opacity = Math.Clamp(spec.ShadowOpacity, 0, 1),
+            Color = IsDark ? Colors.Black : Hx(spec.DarkBgA),
+            RenderingBias = RenderingBias.Performance,
+        };
+        if (spec.ShadowBlur <= 0 || spec.ShadowOpacity <= 0)
+        {
+            shadow.BlurRadius = 0;
+            shadow.Opacity = 0;
+            shadow.ShadowDepth = 0;
+        }
+        shadow.Freeze();
+        res["UiCardShadow"] = shadow;
+
+        // 字体：个别风格（Material 用 Roboto、Linear 用 Inter）按可用的回退链切换
+        res["AppFont"] = new FontFamily(spec.Font);
     }
 }

@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace DSHLauncher;
 
-// 外观设置：主题画廊 + 自动 / 浅色 / 深色 三种模式 + config 持久化。
+// 外观设置：风格画廊（设计语言：配色 + 圆角 + 阴影 + 字体）+ 自动 / 浅色 / 深色 三种模式 + config 持久化。
 public partial class MainWindow
 {
     private readonly Dictionary<int, Border> _themeTiles = new();
@@ -40,6 +40,15 @@ public partial class MainWindow
         ThemeManager.Apply(_config.UiLauncherTheme, (AppearanceMode)_config.UiAppearance, _config.UiBackgroundGradient, force: true);
     }
 
+    /// <summary>窗口骨架圆角跟随风格（Apple 大圆角 / Windows 11 8px / 经典窗口直角）。</summary>
+    private void ApplyWindowChromeShape()
+    {
+        var r = ThemeManager.WindowRadius;
+        if (RootBorder != null) RootBorder.CornerRadius = new CornerRadius(r);
+        if (ShadowBorder != null) ShadowBorder.CornerRadius = new CornerRadius(r);
+        if (RootClip != null) { RootClip.RadiusX = r; RootClip.RadiusY = r; }
+    }
+
     private void BuildThemeGallery()
     {
         if (ThemeGalleryPanel.Children.Count > 0) return;
@@ -47,38 +56,74 @@ public partial class MainWindow
         foreach (var th in ThemeManager.Themes)
         {
             var (start, end) = ThemeManager.Swatch(th.Id);
+            var style = ThemeManager.Preview(th.Id);
+
+            // 迷你预览：风格色带 + 一枚按该风格圆角裁的「控件」与「胶囊」
+            var preview = new Grid { Height = 52 };
             var band = new Border
             {
-                Height = 28,
-                Margin = new Thickness(8, 8, 8, 0),
-                CornerRadius = new CornerRadius(6),
+                CornerRadius = new CornerRadius(Math.Min(style.CardRadius, 14)),
                 Background = new LinearGradientBrush(start, end, new Point(0, 0), new Point(1, 1)),
             };
+            preview.Children.Add(band);
+            preview.Children.Add(new Border
+            {
+                Width = 46,
+                Height = 16,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(12, 0, 0, 0),
+                CornerRadius = new CornerRadius(Math.Min(style.ControlRadius, 8)),
+                Background = new SolidColorBrush(Color.FromArgb(0xE6, 0xFF, 0xFF, 0xFF)),
+            });
+            preview.Children.Add(new Border
+            {
+                Width = 16,
+                Height = 16,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, 12, 0),
+                CornerRadius = new CornerRadius(Math.Min(style.PillRadius, 8)),
+                Background = new SolidColorBrush(Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF)),
+            });
+
             var name = new TextBlock
             {
                 Text = th.Name,
                 FontSize = 12.5,
                 FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(10, 5, 8, 7),
+                VerticalAlignment = VerticalAlignment.Center,
             };
-            var stack = new StackPanel { Orientation = Orientation.Vertical };
-            stack.Children.Add(band);
-            stack.Children.Add(name);
+            var vendor = new TextBlock
+            {
+                Text = th.Vendor,
+                FontSize = 10,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var caption = new Grid { Margin = new Thickness(2, 6, 2, 0) };
+            caption.Children.Add(name);
+            caption.Children.Add(vendor);
+            name.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrush1");
+            vendor.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrushGray3");
+
+            var stack = new StackPanel { Orientation = Orientation.Vertical, Margin = new Thickness(8, 8, 8, 8) };
+            stack.Children.Add(preview);
+            stack.Children.Add(caption);
 
             var tile = new Border
             {
-                Width = 116,
-                Height = 66,
-                Margin = new Thickness(0, 0, 10, 10),
-                CornerRadius = new CornerRadius(10),
+                Width = 150,
+                Height = 96,
+                Margin = new Thickness(0, 0, 12, 12),
+                CornerRadius = new CornerRadius(12),
                 BorderThickness = new Thickness(1.5),
                 Cursor = Cursors.Hand,
                 Tag = th.Id,
-                ToolTip = th.Hint,
+                ToolTip = $"{th.Vendor} · {th.Name}\n{th.Hint}",
                 Child = stack,
             };
             tile.SetResourceReference(Border.BackgroundProperty, "ColorBrushSurfaceSolid");
-            name.SetResourceReference(TextBlock.ForegroundProperty, "ColorBrush1");
             tile.MouseLeftButtonUp += ThemeTile_Click;
             tile.MouseEnter += ThemeTile_MouseEnter;
             tile.MouseLeave += ThemeTile_MouseLeave;
@@ -121,7 +166,7 @@ public partial class MainWindow
     {
         if (sender is not Border tile || tile.Tag is not int id || _loading) return;
         _config.UiLauncherTheme = id;
-        ApplyFromUi($"已应用主题：{ThemeName(id)}");
+        ApplyFromUi($"已切换风格：{StyleLabel(id)}");
     }
 
     private void AppearanceRadio_Checked(object sender, RoutedEventArgs e)
@@ -142,11 +187,12 @@ public partial class MainWindow
     private void ApplyFromUi(string message)
     {
         ThemeManager.Apply(_config.UiLauncherTheme, (AppearanceMode)_config.UiAppearance, _config.UiBackgroundGradient, force: true);
+        ApplyWindowChromeShape();
         UpdateUi(); // 代码后置里动态设置的画刷（状态徽标 / 启动按钮文字等）同步刷新
         RefreshThemeGallerySelection();
         SaveConfig();
         UpdateThemeHint(message);
-        AppendLog($"[外观] 主题={ThemeName(_config.UiLauncherTheme)}，模式={ModeLabel(_config.UiAppearance)}，当前={ThemeManager.AppearanceName()}");
+        AppendLog($"[外观] 风格={StyleLabel(_config.UiLauncherTheme)}，模式={ModeLabel(_config.UiAppearance)}，当前={ThemeManager.AppearanceName()}");
     }
 
     private void UpdateThemeHint(string? message)
@@ -154,11 +200,15 @@ public partial class MainWindow
         if (ThemeHintText != null)
         {
             ThemeHintText.Foreground = SuccessBrush;
-            ThemeHintText.Text = message ?? "主题与显示模式会自动保存到 config.json。";
+            ThemeHintText.Text = message ?? "风格与显示模式会自动保存到 config.json。";
         }
         if (AppearanceHintText != null)
             AppearanceHintText.Text = $"当前生效：{ThemeManager.AppearanceName()} · 系统为{(ThemeManager.SystemDark ? "深色" : "浅色")}";
     }
 
-    private static string ThemeName(int id) => ThemeManager.Themes.FirstOrDefault(t => t.Id == id)?.Name ?? "晴空";
+    private static string StyleLabel(int id)
+    {
+        var t = ThemeManager.Themes.FirstOrDefault(x => x.Id == id);
+        return t == null ? "Apple 液态玻璃" : $"{t.Vendor} {t.Name}";
+    }
 }

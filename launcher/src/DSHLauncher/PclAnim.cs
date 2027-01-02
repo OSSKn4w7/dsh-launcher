@@ -275,7 +275,7 @@ public static class PclAnim
         if (r.IsChecked == true)
         {
             bg = kind == PclRadioKind.Nav ? ThemeManager.NearWhite : ColBrush3;
-            fg = kind == PclRadioKind.Nav ? ColBrush3 : ColWhite;
+            fg = kind == PclRadioKind.Nav ? ColBrush3 : ThemeManager.OnAccentColor;
         }
         else if (r.IsMouseOver)
         {
